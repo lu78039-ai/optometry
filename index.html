@@ -2,8 +2,17 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>視網膜調光與眼球光學 3D 互動模型</title>
+  <!-- PWA 手機桌面安裝與全螢幕顯示設定（iOS Safari ＋ Android Chrome） -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#eae5dc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="眼球光學3D" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <style>
     :root {
       --bg-deep: #e6e1d8;
@@ -109,6 +118,8 @@
     }
 
     .header-row {
+      position: relative;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -176,20 +187,31 @@
       filter: brightness(1.08);
     }
 
-    /* 單句即時變化說明條 */
+    /* 單句即時變化說明條（移至最底層 z-index: 8，不遮擋任何功能按鈕或選單，並可開啟／關閉） */
     .live-explanation {
+      position: fixed;
+      left: 50%;
+      bottom: 54px;
+      transform: translateX(-50%);
+      z-index: 8;
+      width: max-content;
+      max-width: min(680px, calc(100vw - 720px));
       background: rgba(255, 255, 255, 0.90);
       border: 1px solid rgba(2, 132, 199, 0.28);
       border-left: 4px solid var(--accent-cyan);
       border-radius: var(--radius-md);
-      padding: 10px 15px;
-      backdrop-filter: blur(12px);
+      padding: 8px 12px;
+      backdrop-filter: blur(10px);
       pointer-events: auto;
       display: flex;
-      align-items: baseline;
-      gap: 10px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
-      transition: border-color 0.2s ease, transform 0.15s ease;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      transition: border-color 0.2s ease, left 0.2s ease, max-width 0.2s ease;
+    }
+
+    .live-explanation.is-hidden {
+      display: none !important;
     }
 
     .live-explanation.flash {
@@ -213,19 +235,238 @@
     }
 
     #explanation-text {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      line-height: 1.5;
+      line-height: 1.45;
+      color: #0f172a;
+      flex: 1;
+    }
+
+    /* 電腦版：8 種快速教學下拉式選單（採 fixed 最頂層 z-index: 55，絕不被任何元素遮擋） */
+    .preset-dropdown-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .preset-dropdown-menu {
+      position: fixed;
+      top: 64px;
+      left: 20px;
+      width: 274px;
+      max-height: calc(100vh - 90px);
+      overflow-y: auto;
+      z-index: 55;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(2, 132, 199, 0.38);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+      backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .preset-dropdown-menu.open {
+      display: flex;
+    }
+
+    .preset-dd-item {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #0f172a;
+      font-family: var(--font-sans);
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      transition: all 0.14s ease;
+    }
+
+    .preset-dd-item:hover {
+      background: rgba(2, 132, 199, 0.10);
+      border-color: rgba(2, 132, 199, 0.28);
+    }
+
+    .preset-dd-item.current {
+      background: rgba(2, 132, 199, 0.15);
+      border-color: rgba(2, 132, 199, 0.5);
+    }
+
+    .preset-dd-title {
+      font-size: 12.5px;
+      font-weight: 700;
       color: #0f172a;
     }
 
-    /* 預設情境列與視角列 */
-    .preset-strip {
+    .preset-dd-sub {
+      font-size: 10.5px;
+      color: #475569;
+    }
+
+    /* 眼球上方：變化原因標示浮動卡（預設開啟，可一鍵關閉避免影響觀察） */
+    .eye-cause-callout {
+      position: fixed;
+      top: 156px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      max-width: min(560px, calc(100vw - 380px));
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(2, 132, 199, 0.34);
+      border-radius: 12px;
+      padding: 7px 10px 7px 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.11);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: auto;
+      transition: left 0.2s ease, top 0.2s ease, opacity 0.16s ease;
+    }
+
+    .eye-cause-callout.is-hidden {
+      display: none;
+    }
+
+    .cause-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cause-top-row {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      pointer-events: auto;
+    }
+
+    .cause-title-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      background: #0284c7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cause-title-pill.warn {
+      background: #c2410c;
+    }
+
+    .cause-title-pill.danger {
+      background: #dc2626;
+    }
+
+    .cause-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .cause-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fffbeb;
+      border: 1px solid rgba(217, 119, 6, 0.42);
+      padding: 1px 7px;
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+
+    .cause-summary {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .cause-close-btn {
+      appearance: none;
+      border: none;
+      background: rgba(15, 23, 42, 0.08);
+      color: #475569;
+      font-size: 12px;
+      font-weight: 800;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cause-close-btn:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* PWA 安裝到桌面引導彈窗 */
+    .pwa-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .pwa-modal-backdrop.open {
+      display: flex;
+    }
+
+    .pwa-modal {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+      color: #0f172a;
+    }
+
+    .pwa-modal h3 {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+
+    .pwa-modal p, .pwa-modal li {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #334155;
+    }
+
+    .pwa-modal ol {
+      padding-left: 18px;
+      margin: 8px 0 12px;
+    }
+
+    .pwa-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .preset-strip .strip-label {
@@ -1104,11 +1345,16 @@
       }
 
       .live-explanation {
+        position: static;
+        transform: none;
+        width: auto;
+        max-width: none;
         padding: 8px 12px;
+        z-index: 8;
       }
 
       #explanation-text {
-        font-size: 13px;
+        font-size: 12.5px;
       }
 
       .bottom-left-dock {
@@ -1239,34 +1485,98 @@
         display: none;
       }
 
-      /* 手機端控制面板轉為底部半高抽屜（上方保留 50%+ 淨空讓眼球即時可見） */
+      /* 手機端開啟參數抽屜時：收合上方長解說條，上方空間全留給 3D 眼球 */
+      body.mobile-panel-open .live-explanation {
+        display: none;
+      }
+
+      body.mobile-panel-open .viewport-move-pad {
+        display: none;
+      }
+
+      .eye-cause-callout {
+        max-width: calc(100vw - 16px);
+        padding: 4px 8px;
+        gap: 5px;
+        border-radius: 9px;
+      }
+
+      .cause-chip, .cause-title-pill {
+        font-size: 10px;
+        padding: 1px 6px;
+      }
+
+      .cause-summary {
+        font-size: 10.5px;
+      }
+
+      /* 手機端控制面板轉為超精簡底部抽屜（33vh 高度，確保上方永遠完整看見眼球與光線） */
       .control-panel {
         top: auto;
         left: 0;
         right: 0;
-        bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(52px + env(safe-area-inset-bottom, 0px));
         width: 100%;
-        height: 44vh;
-        max-height: 360px;
-        min-height: 210px;
-        border-radius: 16px 16px 0 0;
+        height: 33vh;
+        max-height: 242px;
+        min-height: 178px;
+        border-radius: 14px 14px 0 0;
         border-left: none;
         border-right: none;
         border-bottom: none;
         transform: translateY(0);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.16s ease, background 0.16s ease;
       }
 
       .control-panel.is-collapsed {
         transform: translateY(calc(100% + 70px));
       }
 
+      /* 手機端拖曳滑桿即時透視模式：手指按住拉桿時自動縮成單條半透明滑桿，釋放 75% 以上畫面即時看眼球光線變化 */
+      .control-panel.dragging-peek {
+        height: 86px !important;
+        min-height: 86px !important;
+        background: rgba(255, 255, 255, 0.80);
+      }
+
+      .control-panel.dragging-peek .panel-collapse-bar,
+      .control-panel.dragging-peek .panel-tabs,
+      .control-panel.dragging-peek .group-title,
+      .control-panel.dragging-peek .lens-toggle-card,
+      .control-panel.dragging-peek .metrics-grid,
+      .control-panel.dragging-peek .slider-card:not(.active-slider) {
+        display: none !important;
+      }
+
+      .control-panel.dragging-peek .panel-body {
+        padding: 8px 12px;
+        overflow: hidden;
+      }
+
+      .control-panel.dragging-peek .slider-card.active-slider {
+        margin-bottom: 0;
+        background: rgba(255, 255, 255, 0.94);
+        border-color: var(--accent-cyan);
+        box-shadow: 0 4px 16px rgba(2, 132, 199, 0.18);
+      }
+
+      .panel-collapse-bar {
+        padding: 5px 10px;
+        font-size: 11px;
+      }
+
+      .tab-btn {
+        padding: 7px 6px;
+        font-size: 12px;
+      }
+
       .panel-body {
-        padding: 8px 12px 14px;
+        padding: 6px 10px 12px;
       }
 
       .slider-card {
-        padding: 7px 10px;
-        margin-bottom: 6px;
+        padding: 6px 9px;
+        margin-bottom: 5px;
       }
 
       .slider-label {
@@ -1362,7 +1672,12 @@
         <p>國中自然光學銜接視光學：左鍵旋轉視角、滾輪放大縮小、右鍵平移觀察雙子午線折射與眼內機構</p>
       </div>
       <div class="header-actions">
+        <div class="preset-dropdown-wrap desktop-only" id="preset-dropdown-wrap">
+          <button class="btn primary" id="btn-preset-dropdown">8 種快速教學 ▾</button>
+        </div>
         <button class="btn active desktop-only" id="btn-toggle-cutaway">外觀：剖面解剖</button>
+        <button class="btn active desktop-only" id="btn-toggle-cause">原因標示：開</button>
+        <button class="btn active desktop-only" id="btn-toggle-explanation">狀態說明：開</button>
         <button class="btn active desktop-only" id="btn-toggle-vision">驗光模擬：開</button>
         <button class="btn desktop-only" id="btn-toggle-obj-img">物體與網膜成像：關</button>
         <button class="btn active desktop-only" id="btn-toggle-ciliary">睫狀肌圖層：開</button>
@@ -1372,26 +1687,85 @@
         <button class="btn desktop-only" id="btn-view-top">俯視（看散光）</button>
         <button class="btn desktop-only" id="btn-view-front">正面（看瞳孔）</button>
         <button class="btn desktop-only" id="btn-view-nerve">後側（看視神經）</button>
-        <button class="btn primary desktop-only" id="btn-reset">重設正常眼</button>
-        <button class="btn primary compact-only" id="btn-compact-menu">選單與視角 ▾</button>
+        <button class="btn desktop-only" id="btn-install-pwa">安裝桌面 App</button>
+        <button class="btn desktop-only" id="btn-reset">重設正常眼</button>
+        <button class="btn primary compact-only" id="btn-compact-menu">選單與安裝 ▾</button>
       </div>
     </div>
 
     <div class="live-explanation" id="explanation-box">
       <span class="live-tag" id="explanation-tag">即時變化</span>
       <div id="explanation-text">目前為標準正視眼，平行光經角膜與水晶體兩次折射後，在視網膜黃斑部形成清晰的倒立縮小實像。</div>
+      <button class="cause-close-btn" id="btn-close-explanation" title="關閉狀態說明條">×</button>
     </div>
+  </div>
 
-    <div class="preset-strip desktop-only">
-      <span class="strip-label">快速範例：</span>
-      <button class="btn" data-preset="normal">標準正常眼</button>
-      <button class="btn" data-preset="dark">暗室調光</button>
-      <button class="btn" data-preset="myopia">中高度近視</button>
-      <button class="btn" data-preset="hyperopia">遠視</button>
-      <button class="btn" data-preset="astigmatism">散光（雙焦線）</button>
-      <button class="btn" data-preset="presbyopia">老花看近</button>
-      <button class="btn" data-preset="glaucoma">青光眼高眼壓</button>
-      <button class="btn" data-preset="combo">複合：近視＋散光＋老花</button>
+  <!-- 電腦版：8 種快速教學下拉選單（掛載於 body 最頂層 z-index: 55，不受任何 backdrop-filter 堆疊層遮擋） -->
+  <div class="preset-dropdown-menu" id="preset-dropdown-menu">
+    <button class="preset-dd-item current" data-preset="normal">
+      <span class="preset-dd-title">1. 標準正常眼</span>
+      <span class="preset-dd-sub">眼軸 24.00 mm，光線精準落於視網膜</span>
+    </button>
+    <button class="preset-dd-item" data-preset="dark">
+      <span class="preset-dd-title">2. 暗室調光</span>
+      <span class="preset-dd-sub">環境變暗、瞳孔擴張與桿細胞暗視覺</span>
+    </button>
+    <button class="preset-dd-item" data-preset="myopia">
+      <span class="preset-dd-title">3. 中高度近視</span>
+      <span class="preset-dd-sub">眼球前後徑拉長，焦點落於視網膜前</span>
+    </button>
+    <button class="preset-dd-item" data-preset="hyperopia">
+      <span class="preset-dd-title">4. 遠視</span>
+      <span class="preset-dd-sub">眼球前後徑過短，焦點落於視網膜後</span>
+    </button>
+    <button class="preset-dd-item" data-preset="astigmatism">
+      <span class="preset-dd-title">5. 散光（雙焦線）</span>
+      <span class="preset-dd-sub">角膜垂直與水平曲率不均，雙焦線分離</span>
+    </button>
+    <button class="preset-dd-item" data-preset="presbyopia">
+      <span class="preset-dd-title">6. 老花看近</span>
+      <span class="preset-dd-sub">水晶體硬化調節力衰退，看近焦點在後</span>
+    </button>
+    <button class="preset-dd-item" data-preset="glaucoma">
+      <span class="preset-dd-title">7. 青光眼高眼壓</span>
+      <span class="preset-dd-sub">房水滯留壓迫視神經，周邊視野缺損</span>
+    </button>
+    <button class="preset-dd-item" data-preset="combo">
+      <span class="preset-dd-title">8. 複合：近視＋散光＋老花</span>
+      <span class="preset-dd-sub">多項屈光條件疊加之真實光路變化</span>
+    </button>
+  </div>
+
+  <!-- 眼球上方：變化原因標示（預設開啟，可關閉） -->
+  <div class="eye-cause-callout" id="eye-cause-callout">
+    <div class="cause-body">
+      <div class="cause-top-row">
+        <span class="cause-title-pill" id="cause-title-pill">正視眼基準</span>
+        <div class="cause-chips" id="cause-chips">
+          <span class="cause-chip">眼球前後徑 24.00 mm</span>
+          <span class="cause-chip">角膜屈光 +43.05 D</span>
+          <span class="cause-chip">水晶體放鬆</span>
+        </div>
+      </div>
+      <div class="cause-summary" id="cause-summary">光線精準合焦於視網膜黃斑部</div>
+    </div>
+    <button class="cause-close-btn" id="btn-close-cause" title="隱藏原因標示">×</button>
+  </div>
+
+  <!-- PWA 安裝到手機桌面引導視窗 -->
+  <div class="pwa-modal-backdrop" id="pwa-install-modal">
+    <div class="pwa-modal">
+      <h3>安裝「眼球光學 3D」至手機桌面（全螢幕 App）</h3>
+      <p>本程式已內建 PWA 全螢幕設定與桌面圖示，上傳至 GitHub Pages 或 Netlify 網址後，依裝置步驟即可建立桌面捷徑：</p>
+      <ol>
+        <li><strong>iPhone ／ iPad（Safari）</strong>：開啟網址後點擊下方「分享」圖示 → 選擇「加入主畫面」→ 點選「新增」，即可全螢幕啟動。</li>
+        <li><strong>Android（Chrome ／ Edge）</strong>：開啟網址後點擊下方「立即安裝」或瀏覽器右上角選單「安裝應用程式 ／ 加到主畫面」。</li>
+      </ol>
+      <p style="font-size:11px;color:#64748b;">提醒：部署時請將資料夾內的 index.html、manifest.webmanifest、sw.js、icon-192.png、icon-512.png 一併上傳。</p>
+      <div class="pwa-modal-actions">
+        <button class="btn primary" id="btn-trigger-native-install" style="display:none;">立即安裝 App</button>
+        <button class="btn" id="btn-close-pwa-modal">我知道了</button>
+      </div>
     </div>
   </div>
 
@@ -1474,10 +1848,14 @@
       <div class="menu-tier-title">層級 1：圖層與顯示開關</div>
       <div class="menu-btn-grid">
         <button class="btn active" id="m-btn-cutaway">外觀：剖面解剖</button>
+        <button class="btn active" id="m-btn-cause">原因標示：開</button>
+        <button class="btn active" id="m-btn-explanation">狀態說明：開</button>
         <button class="btn active" id="m-btn-vision">驗光模擬：開</button>
         <button class="btn" id="m-btn-obj-img">物體與網膜成像：關</button>
         <button class="btn active" id="m-btn-ciliary">睫狀肌圖層：開</button>
-        <button class="btn active" id="m-btn-labels" style="grid-column: span 2;">眼球標籤：開</button>
+        <button class="btn active" id="m-btn-labels">眼球標籤：開</button>
+        <button class="btn active" id="m-btn-presets">快速教學：開</button>
+        <button class="btn primary" id="m-btn-install-pwa">安裝桌面 App</button>
       </div>
     </div>
 
@@ -1491,7 +1869,7 @@
       </div>
     </div>
 
-    <div class="menu-tier">
+    <div class="menu-tier" id="mobile-preset-tier">
       <div class="menu-tier-title">層級 3：8 種快速教學範例</div>
       <div class="menu-btn-grid">
         <button class="btn" data-preset="normal">標準正常眼</button>
@@ -1659,35 +2037,36 @@
         </div>
 
         <div class="formula-block">
-          <h3>2. Gullstrand 精確模型眼基準與球面折射</h3>
-          <p>人眼總屈光力約 +58.64 D（角膜 +43.05 D 佔約 73%，水晶體放鬆狀態 +19.11 D）。折射率：角膜 1.376、房水與玻璃體 1.336、水晶體皮質 1.386、核 1.406。放鬆狀態眼軸長 24.0 mm，水晶體厚度 3.6 mm（最大調節時文獻數值介於 4.06 mm 至 4.5 mm<span class="unconfirmed-tag">待確認</span>）。</p>
-          <div class="math-line">P = (n' − n) / R　｜　1 / f = 1 / p + 1 / q　｜　D = 1 / f</div>
+          <h3>2. Gullstrand 精確模型眼與角膜主折射（驗光師國考標準）</h3>
+          <p>全眼放鬆總屈光力約 +58.64 D 至 +60 D。其中<strong>角膜</strong>因與空氣（1.000）折射率落差最大（真實折射率 1.376），前表面（R ≈ 7.7 至 7.8 mm）提供約 +48.83 D，後表面接觸房水（1.336，R ≈ 6.8 mm）提供約 −5.88 D，合成約 <strong>+43.0 D（42 至 44 D）</strong>，約佔全眼總屈光力 <strong>2/3（約 70%）</strong>；水晶體放鬆約 +19 至 +20 D（約佔 1/3）。折射率由大到小為：<strong>水晶體核（1.406）＞ 角膜（1.376）＞ 房水與玻璃體（1.336）</strong>；角膜弧度儀校準採用等效折射率 <strong>1.3375</strong>。</p>
+          <p style="margin-top:4px;">放鬆眼軸長 24.0 mm，水晶體厚度 3.6 mm（一般教材約 3.6 至 4.0 mm；最大調節厚度依文獻介於 4.06 mm 至 4.5 mm<span class="unconfirmed-tag">待確認</span>）。</p>
+          <div class="math-line">P = (n' − n) / R　｜　P_總 = P₁ + P₂ − (d / n)P₁P₂　｜　D_K = 0.3375 / r</div>
           <div class="live-calc" id="calc-eye">目前全眼總屈光力：+59.30 D（教學近軸雙面模型）</div>
-          <div class="source-line">來源：Gullstrand（1909 / 1911）Appendix to Helmholtz, Handbuch der physiologischen Optik 3rd ed.；台灣 108 課綱國中理化八年級光學單元。</div>
+          <div class="source-line">來源：Gullstrand（1909 / 1911）模型眼；考選部驗光師國考視覺光學標準（106 年師高試題）；台灣 108 課綱國中理化八年級。</div>
         </div>
 
         <div class="formula-block">
-          <h3>3. 近視、遠視與眼軸長度換算</h3>
-          <p>臨床經驗近似值為眼軸每增長 1.0 mm 約增加 −2.50 D 至 −3.00 D 近視（每 1.00 D 對應約 0.33 mm 眼軸變化）。本 3D 模型依近軸傳遞矩陣由鏡片頂點距 12 mm 反推眼軸長，單一線性常數因參考面不同具差異<span class="unconfirmed-tag">待確認</span>。</p>
-          <div class="math-line">ΔD ≈ −ΔAL / (f')²</div>
+          <h3>3. 近視、遠視、眼軸長度與頂點距離換算</h3>
+          <p>驗光師國考標準：眼軸每增長 1.0 mm 約增加 −2.70 D 至 −3.00 D 近視（常以約 −3.00 D 計，每 1.00 D 約對應 0.33 mm 眼軸變化）。眼鏡鏡片位於角膜前標準<strong>頂點距離 12 mm</strong>，當度數高於 ±4.00 D 時須考慮頂點距離有效屈光度換算。</p>
+          <div class="math-line">ΔD ≈ −ΔAL / (f')²　｜　D' = D / (1 − d × D)</div>
           <div class="live-calc" id="calc-al">目前球面度數：0.00 D → 眼軸長：24.00 mm</div>
-          <div class="source-line">來源：Bennett &amp; Rabbetts, Clinical Visual Optics；美國眼科學會（AAO）BCSC Section 3: Clinical Optics。</div>
+          <div class="source-line">來源：考選部驗光師國考眼鏡光學／視覺光學；Bennett &amp; Rabbetts, Clinical Visual Optics；AAO BCSC Section 3。</div>
         </div>
 
         <div class="formula-block">
-          <h3>4. 散光與史氏圓錐（Sturm's Conoid）</h3>
-          <p>角膜水平（0°）與垂直（90°）兩主子午線曲率半徑不等，形成兩條互相垂直、不同深度的焦線，中點為最小模糊圈，對應等價球面度數 SE。</p>
-          <div class="math-line">SE = S + C / 2 = (F₁ + F₂) / 2</div>
+          <h3>4. 散光分類（循規／逆規）與等價球面（SE）</h3>
+          <p>本模型模擬<strong>循規散光（WTR）</strong>：角膜垂直方向（90°）曲率較陡、水平方向（180°）較平坦，形成兩條互相垂直的焦線（史氏圓錐）。依國考口訣「<strong>順 180、逆 90</strong>」，以負柱鏡矯正循規散光時軸度為 <strong>× 180°</strong>；兩焦線中點（最小模糊圈）對應等價球面度數 SE。</p>
+          <div class="math-line">SE = DS + DC / 2 = (F₁ + F₂) / 2</div>
           <div class="live-calc" id="calc-astig">目前等價球面 SE = 0.00 D，史氏區間長度 = 0.00 mm</div>
-          <div class="source-line">來源：美國眼科學會（AAO）BCSC Section 3: Clinical Optics。</div>
+          <div class="source-line">來源：考選部驗光師國考視光學；美國眼科學會（AAO）BCSC Section 3: Clinical Optics。</div>
         </div>
 
         <div class="formula-block">
-          <h3>5. 老花與 Hofstetter 調節幅度公式</h3>
-          <p>隨年齡增加，水晶體核硬化使調節幅度線性下降。40 cm 閱讀需求為 2.50 D，臨床保留一半調節儲備，故調節幅度低於 4.0 至 5.0 D（約 40 至 45 歲）時出現老花症狀。</p>
-          <div class="math-line">AA_avg = 18.5 − 0.30 × Age　（最低正常值：15.0 − 0.25 × Age）</div>
+          <h3>5. 老花、調節機制與 Hofstetter 三大公式</h3>
+          <p>看近時由副交感神經（第三腦神經）刺激<strong>睫狀肌收縮 → 懸韌帶鬆弛 → 水晶體變厚</strong>。隨年齡增長水晶體硬化，調節幅度依 Hofstetter 公式線性下降。國考老花加入度採<strong>「保留一半調節力原則」</strong>（僅動用 1/2 調節幅度）：40 cm 閱讀需求 2.50 D，故須補足缺口 Add。</p>
+          <div class="math-line">平均 AA = 18.5 − 0.30 × Age ｜ 最小 AA = 15.0 − 0.25 × Age ｜ 最大 AA = 25.0 − 0.40 × Age<br>Add = 調節需求 − (1/2) × AA</div>
           <div class="live-calc" id="calc-presby">目前年齡：15 歲 → 平均調節幅度：14.00 D，目前使用調節：0.00 D</div>
-          <div class="source-line">來源：H. W. Hofstetter（1950）調節幅度公式；AAO Clinical Optics；Eye Handbook。</div>
+          <div class="source-line">來源：考選部驗光師國考視光學（109 師特、112 師高試題）；H. W. Hofstetter（1950）；AAO Clinical Optics。</div>
         </div>
 
         <div class="formula-block">
@@ -1699,8 +2078,8 @@
 
         <div class="formula-block">
           <h3>7. 眼科驗光視標模擬與紅綠雙色測試（Duochrome）</h3>
-          <p>電腦驗光「紅屋熱氣球」用於放鬆調節；Landolt C ／ Snellen E 視力表用於量測空間解析度；紅綠雙色測試利用人眼縱向色差（綠光波長短、焦點較前；紅光波長長、焦點較後，紅綠總色差約 0.50 至 0.60 D）：近視時紅底較清晰，遠視時綠底較清晰。視網膜模糊半徑對應畫面高斯模糊像素之視覺增益係數為教學模擬參數<span class="unconfirmed-tag">待確認</span>。</p>
-          <div class="source-line">來源：美國眼科學會（AAO）BCSC Section 3: Clinical Optics（Chromatic Aberration / Duochrome Test）。</div>
+          <p>紅綠雙色測試利用縱向色像差：綠光波長短、焦點偏前（約 +0.25 D）；紅光波長長、焦點偏後（約 −0.25 D），總色差約 0.50 D。依國考判讀原則：<strong>紅清＝焦點偏前（近視欠矯／遠視過矯），加 −0.25 D</strong>；<strong>綠清＝焦點偏後（遠視欠矯／近視過矯），加 +0.25 D</strong>；紅綠等清為合焦終點。畫面高斯模糊像素增益為教學模擬參數<span class="unconfirmed-tag">待確認</span>。</p>
+          <div class="source-line">來源：考選部驗光師國考視光學；美國眼科學會（AAO）BCSC Section 3（Duochrome Test）。</div>
         </div>
       </div>
     </div>
@@ -1724,7 +2103,7 @@
     // 1. 全域狀態與光學常數（單位：mm，光軸為 X 軸，光線由 -X 射向 +X）
     // =========================================================================
     const OPTICS = {
-      xSpectacle: -24.0,   // 矯正鏡片位置（角膜前頂點距離 12.1 mm）
+      xSpectacle: -23.9,   // 矯正鏡片位置（與角膜前頂點距離精準為 12.0 mm 標準頂點距）
       xCornea: -11.9,      // 角膜等效主折射面
       xIris: -8.5,         // 虹膜與瞳孔平面
       xLens: -6.9,         // 水晶體等效主折射面
@@ -1750,6 +2129,10 @@
       showObjectImage: false, // 前方物體與視網膜倒立成像（預設關閉，可開啟觀察）
       showCiliaryLayer: true, // 睫狀肌肉與懸韌帶圖層（預設開啟，可開關）
       showControlPanel: true, // 右側互動參數面板（預設開啟，可收合至右側）
+      showPresets: true,      // 8 種快速教學列開關（預設開啟）
+      showCauseBadge: true,   // 眼球上方變化原因標示開關（預設開啟）
+      showExplanation: true,  // 底部狀態說明條開關（預設開啟，置於最底層不影響功能鈕）
+      mobileDragging: false,  // 手機手指拖曳滑桿中之即時透視預覽狀態
       fullEyeView: false,     // false = 180° 縱向醫學剖面；true = 完整 360° 擬真眼球外觀
       eyeTransparency: 25,    // 0 ~ 100 (%) 眼球通透感與透明度調整
       chartMode: 'balloon'    // 'balloon' | 'snellen' | 'astig'
@@ -1808,8 +2191,8 @@
       let rxAdd = 0;
 
       if (state.glasses) {
-        // 戴鏡後看遠歸零，看近需求為 state.objDemand；臨床舒適調節上限抓 0.65 * aaMax（留儲備）
-        const comfortableAA = aaMax * 0.65;
+        // 戴鏡後看遠歸零，看近依驗光師國考「保留一半調節力原則」（動用 50% AA，保留 50% 儲備）計算老花 Add
+        const comfortableAA = aaMax * 0.50;
         if (state.objDemand > comfortableAA) {
           accommUsed = comfortableAA;
           rxAdd = Math.ceil((state.objDemand - comfortableAA) * 4) / 4; // 以 0.25 D 進位
@@ -1857,11 +2240,11 @@
       const rayAtRetH = Math.abs(traceH.yL + traceH.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(traceH.yC)));
       const rayAtRetV = Math.abs(traceV.yL + traceV.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(traceV.yC)));
 
-      // 紅綠雙色測試之縱向色差近似（綠光焦點約偏前 +0.30 D、紅光焦點約偏後 -0.30 D）
-      const tRedH = traceParaxial(1.0, uStart, pSpecH, pCorneaH - 0.30, pLensActual, state.glasses);
-      const tRedV = traceParaxial(1.0, uStart, pSpecV, pCorneaV - 0.30, pLensActual, state.glasses);
-      const tGrnH = traceParaxial(1.0, uStart, pSpecH, pCorneaH + 0.30, pLensActual, state.glasses);
-      const tGrnV = traceParaxial(1.0, uStart, pSpecV, pCorneaV + 0.30, pLensActual, state.glasses);
+      // 紅綠雙色測試之縱向色差（國考標準總色差約 0.50 D：綠光焦點偏前 +0.25 D、紅光焦點偏後 -0.25 D）
+      const tRedH = traceParaxial(1.0, uStart, pSpecH, pCorneaH - 0.25, pLensActual, state.glasses);
+      const tRedV = traceParaxial(1.0, uStart, pSpecV, pCorneaV - 0.25, pLensActual, state.glasses);
+      const tGrnH = traceParaxial(1.0, uStart, pSpecH, pCorneaH + 0.25, pLensActual, state.glasses);
+      const tGrnV = traceParaxial(1.0, uStart, pSpecV, pCorneaV + 0.25, pLensActual, state.glasses);
       const blurRedH = Math.abs(tRedH.yL + tRedH.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(tRedH.yC)));
       const blurRedV = Math.abs(tRedV.yL + tRedV.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(tRedV.yC)));
       const blurGrnH = Math.abs(tGrnH.yL + tGrnH.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(tGrnH.yC)));
@@ -3193,7 +3576,7 @@
     // =========================================================================
     const labelsLayer = document.getElementById('labels-layer');
     const labelDefs = [
-      { id: 'cornea',   text: '角膜（主折射 73%）', shortText: '角膜',     pos: new THREE.Vector3(-14.6, 3.2, 0), cls: '' },
+      { id: 'cornea',   text: '角膜（主折射約 2/3，+43 D）', shortText: '角膜 +43D', pos: new THREE.Vector3(-14.6, 3.2, 0), cls: '' },
       { id: 'iris',     text: '虹膜 ／ 瞳孔（調光）', shortText: '瞳孔調光', pos: new THREE.Vector3(-9.2, 7.2, 0), cls: 'accent-cyan' },
       { id: 'angle',    text: '前房角（房水排出）', shortText: '前房角',   pos: new THREE.Vector3(-10.8, -6.5, 0), cls: '' },
       { id: 'lens',     text: '水晶體（調焦）',     shortText: '水晶體',   pos: new THREE.Vector3(-6.4, 2.2, 1.4), cls: '' },
@@ -3223,43 +3606,67 @@
       const isMobilePortrait = W < 768 && !isPhoneLandscape;
 
       const topBarRect = document.getElementById('top-bar')?.getBoundingClientRect();
-      const topPad = topBarRect ? Math.min(H * 0.34, topBarRect.bottom + 8) : 90;
+      let topPad = topBarRect ? (topBarRect.bottom + 10) : 110;
+      if (isMobilePortrait && state.showControlPanel) {
+        // 手機展開參數抽屜時上方解說已隱藏，僅需保留精簡標題列高度
+        topPad = 56;
+      }
 
       let leftPad = 12;
       let rightPad = W - 12;
       let bottomPad = H - 14;
-
+      const dockH = isCompact ? 54 : 0;
       if (isCompact) {
-        const dockRect = document.getElementById('compact-dock')?.getBoundingClientRect();
-        if (dockRect && dockRect.height > 0) {
-          bottomPad = Math.min(bottomPad, dockRect.top - 6);
-        }
+        bottomPad = H - dockH - 6;
       }
 
-      // 若驗光模擬視窗開啟
+      // 若驗光模擬視窗開啟（採確定目標高度，不受 CSS 動畫過渡期干擾）
       if (state.showVisionWindow) {
-        const vRect = document.getElementById('vision-card')?.getBoundingClientRect();
-        if (vRect && vRect.height > 0) {
-          if (isMobilePortrait) {
-            bottomPad = Math.min(bottomPad, vRect.top - 6);
-          } else if (isPhoneLandscape) {
-            leftPad = Math.max(leftPad, vRect.right + 10);
-          } else if (isCompact) {
-            bottomPad = Math.min(bottomPad, Math.max(topPad + 180, vRect.top + 36));
-          }
+        if (isMobilePortrait) {
+          bottomPad = Math.min(bottomPad, H - dockH - 146);
+        } else if (isPhoneLandscape) {
+          leftPad = Math.max(leftPad, 264);
+        } else if (isCompact) {
+          bottomPad = Math.min(bottomPad, Math.max(topPad + 180, H - dockH - 170));
         }
       }
 
-      // 若參數控制面板開啟
+      // 若參數控制面板開啟（以解析式目標高度計算，徹底解決手機點開面板蓋住眼球問題）
       if (state.showControlPanel) {
-        const pRect = document.getElementById('control-panel')?.getBoundingClientRect();
-        if (pRect && pRect.height > 0) {
-          if (isMobilePortrait) {
-            bottomPad = Math.min(bottomPad, pRect.top - 6);
-          } else {
-            rightPad = Math.min(rightPad, pRect.left - 12);
-          }
+        if (isMobilePortrait) {
+          const drawerTargetH = state.mobileDragging
+            ? 90
+            : Math.min(242, Math.max(178, H * 0.33));
+          bottomPad = Math.min(bottomPad, H - dockH - drawerTargetH - 8);
+        } else if (isPhoneLandscape) {
+          rightPad = Math.min(rightPad, W - 308);
+        } else {
+          rightPad = Math.min(rightPad, W - 364);
         }
+      }
+
+      // 桌面端：將最底層狀態說明條對齊在「驗光卡右側」與「參數面板左側」之間的底端淨空處
+      const expEl = document.getElementById('explanation-box');
+      if (expEl && !isCompact && state.showExplanation) {
+        const expLeftBound = state.showVisionWindow ? 352 : 16;
+        const expRightBound = state.showControlPanel ? (W - 368) : (W - 16);
+        const availW = Math.max(260, expRightBound - expLeftBound);
+        expEl.style.left = `${(expLeftBound + expRightBound) * 0.5}px`;
+        expEl.style.maxWidth = `${Math.min(720, availW - 12)}px`;
+        bottomPad = Math.min(bottomPad, H - 110);
+      } else if (expEl && isCompact) {
+        expEl.style.left = '';
+        expEl.style.maxWidth = '';
+      }
+
+      // 若眼球上方原因標示卡開啟，將其定位於安全視區正上方，並為 3D 眼球留出頂部安全邊距
+      const causeEl = document.getElementById('eye-cause-callout');
+      if (causeEl && state.showCauseBadge) {
+        const cxTop = (leftPad + rightPad) * 0.5;
+        causeEl.style.left = `${cxTop}px`;
+        causeEl.style.top = `${topPad + 2}px`;
+        const causeH = causeEl.getBoundingClientRect().height || 34;
+        topPad = Math.min(bottomPad - 130, topPad + causeH + 6);
       }
 
       if (rightPad - leftPad < 120) {
@@ -4013,8 +4420,9 @@
       // 9. 病人模擬視野
       updatePatientVision(m);
 
-      // 10. UI 數值讀數與公式即時帶入
+      // 10. UI 數值讀數、眼球上方變化原因標示與公式即時帶入
       updateUIReadouts(m);
+      updateCauseCallout(m);
 
       // 11. 單句即時解說
       if (triggerSource) {
@@ -4029,6 +4437,90 @@
           glasses: '鏡片矯正'
         };
         showSingleSentence(tagMap[triggerSource] || '即時變化', generateExplanation(triggerSource, m));
+      }
+    }
+
+    // 眼球上方「變化原因標示」即時計算（明確指出眼球前後徑、角膜曲率、水晶體彈性或眼壓原因）
+    function updateCauseCallout(m) {
+      const box = document.getElementById('eye-cause-callout');
+      if (!box) return;
+      box.classList.toggle('is-hidden', !state.showCauseBadge);
+      if (!state.showCauseBadge) return;
+
+      const pill = document.getElementById('cause-title-pill');
+      const chipsEl = document.getElementById('cause-chips');
+      const sumEl = document.getElementById('cause-summary');
+
+      const causes = [];
+      let title = '正視眼基準';
+      let level = 'normal';
+
+      if (state.sphere < -0.2) {
+        causes.push(`眼球前後徑拉長（${m.axialLength.toFixed(2)} mm）`);
+        title = '近視原因';
+        level = 'warn';
+      } else if (state.sphere > 0.2) {
+        causes.push(`眼球前後徑過短（${m.axialLength.toFixed(2)} mm）`);
+        title = '遠視原因';
+        level = 'warn';
+      }
+
+      if (state.astig >= 0.25) {
+        causes.push(`角膜垂直／水平曲率不均（−${state.astig.toFixed(2)} D）`);
+        title = causes.length > 1 ? '複合屈光原因' : '散光原因';
+        level = 'warn';
+      }
+
+      if (state.age >= 42 && state.objDemand > 0.5) {
+        causes.push(`水晶體硬化、調節力降至 ${m.aaMax.toFixed(1)} D`);
+        title = causes.length > 1 ? '複合屈光原因' : '老花原因';
+        level = 'warn';
+      } else if (state.objDemand > 0.5) {
+        causes.push(`睫狀肌收縮、水晶體增厚（${m.lensThickness.toFixed(2)} mm）`);
+        if (causes.length === 1) title = '看近調焦機制';
+      }
+
+      if (state.iop > 21) {
+        causes.push(`房水排出受阻、眼壓升至 ${state.iop} mmHg`);
+        title = causes.length > 1 ? '青光眼＋屈光異常' : '青光眼原因';
+        level = 'danger';
+      }
+
+      if (state.brightness <= 22) {
+        causes.push(`環境變暗、瞳孔擴張至 ${m.pupilDia.toFixed(1)} mm`);
+        if (causes.length === 1) title = '暗室調光原因';
+      } else if (state.brightness >= 85) {
+        causes.push(`強光刺激、瞳孔收縮至 ${m.pupilDia.toFixed(1)} mm`);
+        if (causes.length === 1) title = '強光調光原因';
+      }
+
+      if (state.glasses) {
+        causes.push('已加配前置矯正鏡片');
+      }
+
+      if (causes.length === 0) {
+        causes.push('眼球前後徑 24.00 mm', '角膜屈光 +43.05 D', '水晶體放鬆');
+        title = '正視眼基準';
+        level = 'normal';
+      }
+
+      pill.textContent = title;
+      pill.classList.remove('warn', 'danger');
+      if (level !== 'normal') pill.classList.add(level);
+
+      chipsEl.innerHTML = causes.map(c => `<span class="cause-chip">${c}</span>`).join('');
+
+      // 一行精準結果摘要
+      if (state.iop > 21 && Math.abs(m.defocusMm) < 0.25 && m.sturmInterval < 0.3) {
+        sumEl.textContent = '焦點未偏移，但高眼壓壓迫視神經盤凹陷造成周邊視野黑影';
+      } else if (m.sturmInterval > 0.35) {
+        sumEl.textContent = `雙子午線屈光力不等，產生相距 ${m.sturmInterval.toFixed(2)} mm 的兩條分離焦線`;
+      } else if (m.defocusMm < -0.25) {
+        sumEl.textContent = `光線過早匯聚，焦點落於視網膜前方 ${Math.abs(m.defocusMm).toFixed(2)} mm`;
+      } else if (m.defocusMm > 0.25) {
+        sumEl.textContent = `光線會聚不及，焦點落於視網膜後方 ${m.defocusMm.toFixed(2)} mm`;
+      } else {
+        sumEl.textContent = '光線精準合焦於視網膜黃斑部';
       }
     }
 
@@ -4066,7 +4558,8 @@
         if (state.astig > 0) lensTypeParts.push('柱面鏡');
         if (m.rxAdd > 0) lensTypeParts.push('老花凸透鏡附加');
         const typeStr = lensTypeParts.length ? lensTypeParts.join(' ＋ ') : '平光鏡片（無度數）';
-        rxEl.textContent = `處方：S ${sphSign}${state.sphere.toFixed(2)} D ／ C ${state.astig > 0 ? '−' + state.astig.toFixed(2) : '0.00'} D ／ Add +${m.rxAdd.toFixed(2)} D（${typeStr}）`;
+        const cylPart = state.astig > 0 ? `−${state.astig.toFixed(2)} D × 180°` : '0.00 D';
+        rxEl.textContent = `處方：S ${sphSign}${state.sphere.toFixed(2)} D ／ C ${cylPart} ／ Add +${m.rxAdd.toFixed(2)} D（${typeStr}）`;
       } else {
         rxEl.textContent = '目前為裸眼狀態。開啟後將於角膜前 12 mm 處配置對應之凹透鏡、凸透鏡或柱面鏡片。';
       }
@@ -4123,6 +4616,26 @@
 
     for (const b of sliderBindings) {
       const el = document.getElementById(b.id);
+      const startPeek = () => {
+        highlightSliderCard(b.card);
+        if (window.innerWidth < 768 && state.showControlPanel) {
+          state.mobileDragging = true;
+          controlPanelEl.classList.add('dragging-peek');
+          updateCameraSafeFraming();
+        }
+      };
+      const endPeek = () => {
+        if (state.mobileDragging) {
+          state.mobileDragging = false;
+          controlPanelEl.classList.remove('dragging-peek');
+          scheduleSafeReframe(false);
+        }
+      };
+      el.addEventListener('pointerdown', startPeek);
+      el.addEventListener('touchstart', startPeek, { passive: true });
+      el.addEventListener('pointerup', endPeek);
+      el.addEventListener('pointercancel', endPeek);
+      el.addEventListener('touchend', endPeek);
       el.addEventListener('input', () => {
         state[b.key] = b.parse(el.value);
         highlightSliderCard(b.card);
@@ -4308,8 +4821,16 @@
       btnTogglePanel.textContent = `參數控制：${show ? '開' : '關'}`;
       btnTogglePanel.classList.toggle('active', show);
       dockBtnPanel.classList.toggle('active', show);
+      // 手機直立展開參數抽屜時隱藏頂部長解說，最大化上方眼球可視高度
+      const isMobilePortrait = window.innerWidth < 768 && !(window.innerWidth >= 560 && window.innerHeight <= 520);
+      document.body.classList.toggle('mobile-panel-open', show && isMobilePortrait);
+      if (!show && state.mobileDragging) {
+        state.mobileDragging = false;
+        controlPanelEl.classList.remove('dragging-peek');
+      }
       scheduleSafeReframe(isCompactViewport());
     }
+    controlPanelEl.addEventListener('transitionend', () => updateCameraSafeFraming());
 
     // 前方物體與視網膜倒立成像開關（預設關閉）
     function toggleObjectImage() {
@@ -4350,6 +4871,126 @@
           : '已隱藏睫狀肌肉與懸韌帶圖層，方便清楚檢視角膜、瞳孔與水晶體內部光線折射。'
       );
     }
+
+    // 8 種快速教學下拉式選單（桌面端預設顯示「8 種快速教學 ▾」，點按展開 8 項並自動收合）
+    const presetDropdownWrap = document.getElementById('preset-dropdown-wrap');
+    const presetDropdownMenu = document.getElementById('preset-dropdown-menu');
+    const btnPresetDropdown = document.getElementById('btn-preset-dropdown');
+    const mobilePresetTierEl = document.getElementById('mobile-preset-tier');
+    const mBtnPresets = document.getElementById('m-btn-presets');
+
+    function setPresetDropdownOpen(open) {
+      if (open) {
+        // 以 fixed 座標緊貼按鈕正下方定位於最頂層 z-index: 55，絕不被任何父層或說明條遮擋
+        const rect = btnPresetDropdown.getBoundingClientRect();
+        const menuW = 274;
+        const leftPos = Math.min(window.innerWidth - menuW - 12, Math.max(12, rect.left));
+        presetDropdownMenu.style.left = `${leftPos}px`;
+        presetDropdownMenu.style.top = `${rect.bottom + 6}px`;
+      }
+      presetDropdownMenu.classList.toggle('open', open);
+      btnPresetDropdown.textContent = open ? '8 種快速教學 ▴' : '8 種快速教學 ▾';
+    }
+
+    // 底部狀態說明條開關（位於最底層 z-index: 8，不干擾功能按鈕，可隨時開關）
+    const btnToggleExplanation = document.getElementById('btn-toggle-explanation');
+    const mBtnExplanation = document.getElementById('m-btn-explanation');
+    function setExplanationVisible(show) {
+      state.showExplanation = show;
+      expBox.classList.toggle('is-hidden', !show);
+      const txt = `狀態說明：${show ? '開' : '關'}`;
+      btnToggleExplanation.textContent = txt;
+      btnToggleExplanation.classList.toggle('active', show);
+      mBtnExplanation.textContent = txt;
+      mBtnExplanation.classList.toggle('active', show);
+      scheduleSafeReframe(false);
+    }
+    btnToggleExplanation.addEventListener('click', () => setExplanationVisible(!state.showExplanation));
+    mBtnExplanation.addEventListener('click', () => setExplanationVisible(!state.showExplanation));
+    document.getElementById('btn-close-explanation').addEventListener('click', () => setExplanationVisible(false));
+
+    btnPresetDropdown.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setPresetDropdownOpen(!presetDropdownMenu.classList.contains('open'));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (
+        presetDropdownWrap && !presetDropdownWrap.contains(e.target) &&
+        presetDropdownMenu && !presetDropdownMenu.contains(e.target)
+      ) {
+        setPresetDropdownOpen(false);
+      }
+    });
+
+    document.querySelectorAll('.preset-dropdown-menu [data-preset]').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.preset-dd-item').forEach(x => x.classList.remove('current'));
+        item.classList.add('current');
+        setPresetDropdownOpen(false);
+      });
+    });
+
+    function setPresetsVisible(show) {
+      state.showPresets = show;
+      if (mobilePresetTierEl) mobilePresetTierEl.style.display = show ? 'block' : 'none';
+      const txt = `快速教學：${show ? '開' : '關'}`;
+      mBtnPresets.textContent = txt;
+      mBtnPresets.classList.toggle('active', show);
+    }
+    mBtnPresets.addEventListener('click', () => setPresetsVisible(!state.showPresets));
+
+    // 眼球上方「變化原因標示」開關（預設開啟，可一鍵關閉避免影響觀察）
+    const btnToggleCause = document.getElementById('btn-toggle-cause');
+    const mBtnCause = document.getElementById('m-btn-cause');
+    function setCauseBadgeVisible(show) {
+      state.showCauseBadge = show;
+      const txt = `原因標示：${show ? '開' : '關'}`;
+      btnToggleCause.textContent = txt;
+      btnToggleCause.classList.toggle('active', show);
+      mBtnCause.textContent = txt;
+      mBtnCause.classList.toggle('active', show);
+      updateCauseCallout(currentMetrics);
+      scheduleSafeReframe(false);
+    }
+    btnToggleCause.addEventListener('click', () => setCauseBadgeVisible(!state.showCauseBadge));
+    mBtnCause.addEventListener('click', () => setCauseBadgeVisible(!state.showCauseBadge));
+    document.getElementById('btn-close-cause').addEventListener('click', () => setCauseBadgeVisible(false));
+
+    // PWA 安裝到手機桌面（支援 Android 原生安裝提示 ＋ iOS Safari 加入主畫面引導 ＋ Service Worker 註冊）
+    let deferredInstallPrompt = null;
+    const pwaModal = document.getElementById('pwa-install-modal');
+    const btnTriggerNativeInstall = document.getElementById('btn-trigger-native-install');
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      btnTriggerNativeInstall.style.display = 'inline-block';
+    });
+
+    async function handleInstallClick() {
+      setCompactMenuOpen(false);
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        btnTriggerNativeInstall.style.display = 'none';
+      } else {
+        pwaModal.classList.add('open');
+      }
+    }
+
+    document.getElementById('btn-install-pwa').addEventListener('click', handleInstallClick);
+    document.getElementById('m-btn-install-pwa').addEventListener('click', handleInstallClick);
+    btnTriggerNativeInstall.addEventListener('click', handleInstallClick);
+    document.getElementById('btn-close-pwa-modal').addEventListener('click', () => pwaModal.classList.remove('open'));
+    pwaModal.addEventListener('click', (e) => {
+      if (e.target === pwaModal) pwaModal.classList.remove('open');
+    });
 
     // 眼球上的標籤開關（預設開啟）
     function toggleLabels() {
