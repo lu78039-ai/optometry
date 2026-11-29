@@ -1,0 +1,2817 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>視網膜調光與眼球光學 3D 互動模型（國中自然與視光教學）</title>
+  <style>
+    :root {
+      --bg-deep: #070c18;
+      --bg-panel: rgba(13, 21, 38, 0.86);
+      --bg-card: rgba(21, 33, 58, 0.9);
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-green: #34d399;
+      --accent-red: #f87171;
+      --accent-purple: #a78bfa;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 42% 48%, #101b33 0%, #070c18 72%, #03060d 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* 3D 標籤覆蓋層 */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(7, 12, 24, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.15s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .label-3d.accent-gold {
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fde68a;
+    }
+
+    .label-3d.accent-cyan {
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #bae6fd;
+    }
+
+    .label-3d.accent-red {
+      border-color: rgba(248, 113, 113, 0.85);
+      color: #fecaca;
+    }
+
+    /* 頂部標題與快速範例列 */
+    .top-bar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 368px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 10px 16px;
+      backdrop-filter: blur(12px);
+      pointer-events: auto;
+    }
+
+    .title-block h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #f8fafc;
+    }
+
+    .title-block p {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: rgba(30, 41, 59, 0.78);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      background: rgba(51, 65, 85, 0.92);
+      border-color: rgba(148, 163, 184, 0.55);
+    }
+
+    .btn.active {
+      background: rgba(14, 116, 144, 0.55);
+      border-color: var(--accent-cyan);
+      color: #e0f2fe;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.1);
+    }
+
+    /* 單句即時變化說明條 */
+    .live-explanation {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(14, 42, 71, 0.9));
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      backdrop-filter: blur(12px);
+      pointer-events: auto;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .live-explanation.flash {
+      border-left-color: var(--accent-gold);
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .live-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f172a;
+      background: var(--accent-cyan);
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-explanation.flash .live-tag {
+      background: var(--accent-gold);
+    }
+
+    #explanation-text {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #f8fafc;
+    }
+
+    /* 預設情境列與視角列 */
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .preset-strip .strip-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-right: 2px;
+    }
+
+    /* 左下角：眼科驗光視標模擬視窗 + 圖例 */
+    .bottom-left-dock {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 326px;
+    }
+
+    .vision-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px 11px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    .vision-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .vision-header h2 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .vision-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent-green);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      white-space: nowrap;
+    }
+
+    .vision-badge.warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--accent-gold);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .vision-badge.danger {
+      background: rgba(248, 113, 113, 0.18);
+      color: var(--accent-red);
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    .chart-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .chart-tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-soft);
+      background: rgba(30, 41, 59, 0.72);
+      color: var(--text-sub);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chart-tab-btn:hover {
+      color: #f1f5f9;
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .chart-tab-btn.active {
+      background: rgba(14, 116, 144, 0.55);
+      border-color: var(--accent-cyan);
+      color: #e0f2fe;
+    }
+
+    .vision-viewport {
+      position: relative;
+      width: 100%;
+      height: 176px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    #vision-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .duochrome-layer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 44%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .duochrome-layer.active {
+      display: flex;
+    }
+
+    .duochrome-half {
+      flex: 1;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .duochrome-half canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #glaucoma-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: background 0.12s linear;
+    }
+
+    .clarity-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 11px;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clarity-bar-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.85);
+      overflow: hidden;
+    }
+
+    .clarity-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f87171, #fbbf24, #34d399);
+      transition: width 0.12s ease;
+    }
+
+    .vision-caption {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .legend-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      backdrop-filter: blur(10px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 8px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* 右側控制面板（6 條獨立滑桿 + 矯正鏡片 + 即時數值） */
+    .control-panel {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: 342px;
+      z-index: 20;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 8px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn.active {
+      color: #f8fafc;
+      border-bottom-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+    }
+
+    .panel-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .panel-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 3px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .group-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--accent-cyan);
+      margin: 12px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    .group-title:first-child {
+      margin-top: 2px;
+    }
+
+    .slider-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .slider-card.active-slider {
+      border-color: var(--accent-cyan);
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .slider-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .slider-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    /* 矯正鏡片開關與處方盒 */
+    .lens-toggle-card {
+      background: rgba(14, 116, 144, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toggle-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: #334155;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .switch-slider:before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .switch-slider {
+      background: #0ea5e9;
+    }
+
+    .switch input:checked + .switch-slider:before {
+      transform: translateX(20px);
+    }
+
+    .rx-readout {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.3);
+      font-size: 11px;
+      color: #bae6fd;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 即時物理數據摘要格 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+    }
+
+    .metric-name {
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+
+    .metric-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 公式與來源頁籤樣式 */
+    .formula-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .formula-block h3 {
+      font-size: 13px;
+      color: #f8fafc;
+      margin-bottom: 5px;
+    }
+
+    .math-line {
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 6px;
+      padding: 6px 9px;
+      margin: 6px 0;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    .source-line {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 5px;
+    }
+
+    .unconfirmed-tag {
+      display: inline-block;
+      background: rgba(248, 113, 113, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 4px;
+      padding: 0 5px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
+    .live-calc {
+      font-size: 11px;
+      color: #7dd3fc;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 載入錯誤防呆提示 */
+    #fallback-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(7, 12, 24, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .fallback-box {
+      max-width: 480px;
+      background: #111c33;
+      border: 1px solid #f87171;
+      border-radius: 14px;
+      padding: 20px 24px;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .fallback-box h2 {
+      color: #fca5a5;
+      margin-bottom: 10px;
+      font-size: 17px;
+    }
+
+    /* 視角提示浮標 */
+    .hint-pill {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      background: rgba(13, 21, 38, 0.78);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 11px;
+      color: var(--text-sub);
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    @media (max-width: 1080px) {
+      .top-bar {
+        right: 340px;
+      }
+      .control-panel {
+        width: 316px;
+      }
+      .bottom-left-dock {
+        width: 244px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG 濾鏡：支援水平與垂直獨立高斯模糊（精確模擬散光方向性重影與紅綠雙色色差） -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;">
+    <defs>
+      <filter id="optical-blur-filter" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur id="fe-optical-blur" in="SourceGraphic" stdDeviation="0 0" />
+      </filter>
+      <filter id="optical-blur-red" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur id="fe-blur-red" in="SourceGraphic" stdDeviation="0 0" />
+      </filter>
+      <filter id="optical-blur-green" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur id="fe-blur-green" in="SourceGraphic" stdDeviation="0 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <div id="fallback-overlay">
+    <div class="fallback-box">
+      <h2>3D 引擎載入失敗</h2>
+      <p>本頁面需透過 CDN 載入 Three.js 模組以顯示互動 3D 眼球模型。請確認目前裝置已連線至網際網路後重新整理頁面。</p>
+    </div>
+  </div>
+
+  <!-- 頂部標題、視角與單句動態解說 -->
+  <div class="top-bar">
+    <div class="header-row">
+      <div class="title-block">
+        <h1>視網膜調光與眼球光學 3D 互動模型</h1>
+        <p>國中自然光學銜接視光學：左鍵旋轉視角、滾輪放大縮小、右鍵平移觀察雙子午線折射與眼內機構</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn active" id="btn-labels">構造標籤：開</button>
+        <button class="btn" id="btn-view-side">側面剖面</button>
+        <button class="btn" id="btn-view-top">俯視（看散光）</button>
+        <button class="btn" id="btn-view-front">正面（看瞳孔）</button>
+        <button class="btn" id="btn-view-nerve">後側（看視神經）</button>
+        <button class="btn primary" id="btn-reset">重設正常眼</button>
+      </div>
+    </div>
+
+    <div class="live-explanation" id="explanation-box">
+      <span class="live-tag" id="explanation-tag">即時變化</span>
+      <div id="explanation-text">目前為標準正視眼，平行光經角膜與水晶體兩次折射後，在視網膜黃斑部形成清晰的倒立縮小實像。</div>
+    </div>
+
+    <div class="preset-strip">
+      <span class="strip-label">快速範例：</span>
+      <button class="btn" data-preset="normal">標準正常眼</button>
+      <button class="btn" data-preset="dark">暗室調光</button>
+      <button class="btn" data-preset="myopia">中高度近視</button>
+      <button class="btn" data-preset="hyperopia">遠視</button>
+      <button class="btn" data-preset="astigmatism">散光（雙焦線）</button>
+      <button class="btn" data-preset="presbyopia">老花看近</button>
+      <button class="btn" data-preset="glaucoma">青光眼高眼壓</button>
+      <button class="btn" data-preset="combo">複合：近視＋散光＋老花</button>
+    </div>
+  </div>
+
+  <!-- 左下角：眼科驗光視標模擬（紅屋熱氣球／C與E視力表／散光鐘面與紅綠雙色）與圖例 -->
+  <div class="bottom-left-dock">
+    <div class="vision-card">
+      <div class="vision-header">
+        <h2>眼科驗光視標模擬</h2>
+        <span class="vision-badge" id="vision-status-badge">清晰對焦</span>
+      </div>
+      <div class="chart-tabs">
+        <button class="chart-tab-btn active" data-chart="balloon">紅屋熱氣球</button>
+        <button class="chart-tab-btn" data-chart="snellen">C ／ E 視力表</button>
+        <button class="chart-tab-btn" data-chart="astig">散光＋紅綠</button>
+      </div>
+      <div class="vision-viewport">
+        <canvas id="vision-canvas" width="600" height="352"></canvas>
+        <div class="duochrome-layer" id="duochrome-layer">
+          <div class="duochrome-half"><canvas id="duo-red-canvas" width="264" height="176"></canvas></div>
+          <div class="duochrome-half"><canvas id="duo-green-canvas" width="264" height="176"></canvas></div>
+        </div>
+        <div id="glaucoma-vignette"></div>
+      </div>
+      <div class="clarity-row">
+        <span id="clarity-label">成像清晰度 100%</span>
+        <div class="clarity-bar-track"><div class="clarity-bar-fill" id="clarity-bar"></div></div>
+      </div>
+      <div class="vision-caption" id="vision-caption">
+        大腦將視網膜倒立實像校正為正立影像；目前焦點精準落於視網膜，驗光圖案銳利清晰。
+      </div>
+    </div>
+
+    <div class="legend-card">
+      <div class="legend-item"><span class="legend-dot" style="background:#fbbf24;"></span>水平面光束（0°）</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>垂直面光束（90°）</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#f97316;"></span>物體頂端成像線</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#34d399;"></span>物體底端成像線</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#60a5fa;"></span>前房房水循環</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#f87171;"></span>視神經受壓警示</div>
+    </div>
+  </div>
+
+  <div class="hint-pill">滑鼠左鍵：旋轉 3D 模型 ｜ 滾輪：放大縮小 ｜ 右鍵：平移 ｜ 可同時疊加 6 項滑桿觀察複合效應</div>
+
+  <!-- 右側雙頁籤面板：互動滑桿 / 公式與來源 -->
+  <aside class="control-panel">
+    <div class="panel-tabs">
+      <button class="tab-btn active" data-tab="controls">互動控制（6 滑桿）</button>
+      <button class="tab-btn" data-tab="formulas">公式與數值來源</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- 頁籤 1：6 條獨立滑桿 -->
+      <div class="tab-content active" id="tab-controls">
+        <div class="group-title">系統 A：調光與看遠看近</div>
+
+        <div class="slider-card" id="card-brightness">
+          <div class="slider-top">
+            <span class="slider-label">1. 環境亮度（瞳孔調光）</span>
+            <span class="slider-val" id="val-brightness">65%（室內明亮）</span>
+          </div>
+          <input type="range" id="sl-brightness" min="0" max="100" step="1" value="65" />
+          <div class="slider-scale"><span>暗室（瞳孔 8 mm）</span><span>強光（瞳孔 2 mm）</span></div>
+        </div>
+
+        <div class="slider-card" id="card-distance">
+          <div class="slider-top">
+            <span class="slider-label">2. 物體距離（調焦需求）</span>
+            <span class="slider-val" id="val-distance">遠方 ∞（0.00 D）</span>
+          </div>
+          <input type="range" id="sl-distance" min="0" max="4" step="0.1" value="0" />
+          <div class="slider-scale"><span>看遠 ∞</span><span>閱讀 40 cm</span><span>極近 25 cm</span></div>
+        </div>
+
+        <div class="group-title">系統 B：屈光異常與老花（可自由疊加）</div>
+
+        <div class="slider-card" id="card-sphere">
+          <div class="slider-top">
+            <span class="slider-label">3. 近視 ↔ 遠視（球面屈光）</span>
+            <span class="slider-val" id="val-sphere">0.00 D（正視眼）</span>
+          </div>
+          <input type="range" id="sl-sphere" min="-8" max="5" step="0.25" value="0" />
+          <div class="slider-scale"><span>高度近視 -8 D</span><span>0 D</span><span>遠視 +5 D</span></div>
+        </div>
+
+        <div class="slider-card" id="card-astig">
+          <div class="slider-top">
+            <span class="slider-label">4. 散光（角膜曲率差）</span>
+            <span class="slider-val" id="val-astig">0.00 D（無散光）</span>
+          </div>
+          <input type="range" id="sl-astig" min="0" max="4" step="0.25" value="0" />
+          <div class="slider-scale"><span>正球面 0 D</span><span>中度 -2 D</span><span>高度 -4 D</span></div>
+        </div>
+
+        <div class="slider-card" id="card-age">
+          <div class="slider-top">
+            <span class="slider-label">5. 年齡與老花（水晶體彈性）</span>
+            <span class="slider-val" id="val-age">15 歲（調節力 14.0 D）</span>
+          </div>
+          <input type="range" id="sl-age" min="15" max="70" step="1" value="15" />
+          <div class="slider-scale"><span>15 歲（國中生）</span><span>45 歲</span><span>70 歲（高度老花）</span></div>
+        </div>
+
+        <div class="group-title">系統 C：眼壓與視神經（非焦點異常）</div>
+
+        <div class="slider-card" id="card-iop">
+          <div class="slider-top">
+            <span class="slider-label">6. 青光眼（眼內壓 IOP）</span>
+            <span class="slider-val" id="val-iop">15 mmHg（正常）</span>
+          </div>
+          <input type="range" id="sl-iop" min="12" max="42" step="1" value="15" />
+          <div class="slider-scale"><span>正常 12–21</span><span>警戒 26</span><span>危險 42 mmHg</span></div>
+        </div>
+
+        <!-- 矯正鏡片開關 -->
+        <div class="lens-toggle-card">
+          <div class="toggle-row">
+            <span class="toggle-title">戴上光學矯正鏡片</span>
+            <label class="switch">
+              <input type="checkbox" id="chk-glasses" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <div class="rx-readout" id="rx-readout">
+            目前為裸眼狀態。開啟後將於角膜前 12 mm 處配置對應之凹透鏡、凸透鏡或柱面鏡片。
+          </div>
+        </div>
+
+        <!-- 即時物理指標 -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-name">瞳孔直徑 ／ 進光面積</div>
+            <div class="metric-value" id="met-pupil">4.1 mm ／ 4.2 倍</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">眼球眼軸長度</div>
+            <div class="metric-value" id="met-al">24.00 mm</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">水晶體厚度（調焦）</div>
+            <div class="metric-value" id="met-lens">3.60 mm</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">主焦點距視網膜</div>
+            <div class="metric-value" id="met-focus">0.00 mm（合焦）</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 頁籤 2：公式與數值來源 -->
+      <div class="tab-content" id="tab-formulas">
+        <div class="formula-block">
+          <h3>1. 瞳孔調光與進光面積</h3>
+          <p>成人瞳孔直徑於強光下約 2 mm，暗處可擴張至 8 mm，進光面積與直徑平方成正比（相差 16 倍）。</p>
+          <div class="math-line">A = π × (d / 2)²</div>
+          <div class="live-calc" id="calc-pupil">目前計算：d = 4.10 mm，A = 13.20 mm²</div>
+          <p style="margin-top:6px;">
+            視網膜明暗適應主力為雙重感光系統：錐細胞負責明亮色彩（3 至 5 分鐘初段適應），桿細胞負責微光灰階（敏感度約為錐細胞 100 倍，視紫質完全再生約需 20 至 30 分鐘）。自然界亮度動態跨度超過 10¹⁰ 倍<span class="unconfirmed-tag">待確認</span>。
+          </p>
+          <div class="source-line">來源：Journal of Neuroscience 瞳孔生理綜述、NCBI Bookshelf 視覺生理章節、McGill University 視覺教材。</div>
+        </div>
+
+        <div class="formula-block">
+          <h3>2. Gullstrand 精確模型眼基準與球面折射</h3>
+          <p>人眼總屈光力約 +58.64 D（角膜 +43.05 D 佔約 73%，水晶體放鬆狀態 +19.11 D）。折射率：角膜 1.376、房水與玻璃體 1.336、水晶體皮質 1.386、核 1.406。放鬆狀態眼軸長 24.0 mm，水晶體厚度 3.6 mm（最大調節時文獻數值介於 4.06 mm 至 4.5 mm<span class="unconfirmed-tag">待確認</span>）。</p>
+          <div class="math-line">P = (n' − n) / R　｜　1 / f = 1 / p + 1 / q　｜　D = 1 / f</div>
+          <div class="live-calc" id="calc-eye">目前全眼總屈光力：+59.30 D（教學近軸雙面模型）</div>
+          <div class="source-line">來源：Gullstrand（1909 / 1911）Appendix to Helmholtz, Handbuch der physiologischen Optik 3rd ed.；台灣 108 課綱國中理化八年級光學單元。</div>
+        </div>
+
+        <div class="formula-block">
+          <h3>3. 近視、遠視與眼軸長度換算</h3>
+          <p>臨床經驗近似值為眼軸每增長 1.0 mm 約增加 −2.50 D 至 −3.00 D 近視（每 1.00 D 對應約 0.33 mm 眼軸變化）。本 3D 模型依近軸傳遞矩陣由鏡片頂點距 12 mm 反推眼軸長，單一線性常數因參考面不同具差異<span class="unconfirmed-tag">待確認</span>。</p>
+          <div class="math-line">ΔD ≈ −ΔAL / (f')²</div>
+          <div class="live-calc" id="calc-al">目前球面度數：0.00 D → 眼軸長：24.00 mm</div>
+          <div class="source-line">來源：Bennett &amp; Rabbetts, Clinical Visual Optics；美國眼科學會（AAO）BCSC Section 3: Clinical Optics。</div>
+        </div>
+
+        <div class="formula-block">
+          <h3>4. 散光與史氏圓錐（Sturm's Conoid）</h3>
+          <p>角膜水平（0°）與垂直（90°）兩主子午線曲率半徑不等，形成兩條互相垂直、不同深度的焦線，中點為最小模糊圈，對應等價球面度數 SE。</p>
+          <div class="math-line">SE = S + C / 2 = (F₁ + F₂) / 2</div>
+          <div class="live-calc" id="calc-astig">目前等價球面 SE = 0.00 D，史氏區間長度 = 0.00 mm</div>
+          <div class="source-line">來源：美國眼科學會（AAO）BCSC Section 3: Clinical Optics。</div>
+        </div>
+
+        <div class="formula-block">
+          <h3>5. 老花與 Hofstetter 調節幅度公式</h3>
+          <p>隨年齡增加，水晶體核硬化使調節幅度線性下降。40 cm 閱讀需求為 2.50 D，臨床保留一半調節儲備，故調節幅度低於 4.0 至 5.0 D（約 40 至 45 歲）時出現老花症狀。</p>
+          <div class="math-line">AA_avg = 18.5 − 0.30 × Age　（最低正常值：15.0 − 0.25 × Age）</div>
+          <div class="live-calc" id="calc-presby">目前年齡：15 歲 → 平均調節幅度：14.00 D，目前使用調節：0.00 D</div>
+          <div class="source-line">來源：H. W. Hofstetter（1950）調節幅度公式；AAO Clinical Optics；Eye Handbook。</div>
+        </div>
+
+        <div class="formula-block">
+          <h3>6. 青光眼眼壓與視神經病變</h3>
+          <p>成人統計正常眼壓（IOP）範圍為 10 至 21 mmHg。青光眼本質為視網膜神經節細胞死亡與視神經盤凹陷，非焦點位置異常。須注意：高於 21 mmHg 未必立即發生神經損傷，且 10 至 21 mmHg 內仍存在正常眼壓性青光眼（NTG）。本模型眼壓對應視神經凹陷與視野縮減比例為教學示意曲線<span class="unconfirmed-tag">待確認</span>。</p>
+          <div class="live-calc" id="calc-iop">目前眼壓：15 mmHg（正常範圍），模擬杯盤比 C/D：0.30</div>
+          <div class="source-line">來源：美國眼科學會（AAO）、美國國家眼科研究所（NEI）。</div>
+        </div>
+
+        <div class="formula-block">
+          <h3>7. 眼科驗光視標模擬與紅綠雙色測試（Duochrome）</h3>
+          <p>電腦驗光「紅屋熱氣球」用於放鬆調節；Landolt C ／ Snellen E 視力表用於量測空間解析度；紅綠雙色測試利用人眼縱向色差（綠光波長短、焦點較前；紅光波長長、焦點較後，紅綠總色差約 0.50 至 0.60 D）：近視時紅底較清晰，遠視時綠底較清晰。視網膜模糊半徑對應畫面高斯模糊像素之視覺增益係數為教學模擬參數<span class="unconfirmed-tag">待確認</span>。</p>
+          <div class="source-line">來源：美國眼科學會（AAO）BCSC Section 3: Clinical Optics（Chromatic Aberration / Duochrome Test）。</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. 全域狀態與光學常數（單位：mm，光軸為 X 軸，光線由 -X 射向 +X）
+    // =========================================================================
+    const OPTICS = {
+      xSpectacle: -24.0,   // 矯正鏡片位置（角膜前頂點距離 12.1 mm）
+      xCornea: -11.9,      // 角膜等效主折射面
+      xIris: -8.5,         // 虹膜與瞳孔平面
+      xLens: -6.9,         // 水晶體等效主折射面
+      xRetinaBase: 12.0,   // 正常正視眼視網膜位置（總眼軸 23.9~24.0 mm）
+      nAir: 1.0,
+      nAqueous: 1.336,
+      nVitreous: 1.336,
+      pCorneaBase: 43.05,  // Gullstrand 角膜基準屈光力 (D)
+      pLensRelaxed: 19.37  // 使近軸平行光精準聚焦於 x = +12.0 mm 之放鬆水晶體屈光力 (D)
+    };
+
+    const state = {
+      brightness: 65,   // 0 ~ 100 (%)
+      objDemand: 0.0,   // 0.0 (∞) ~ 4.0 D (25 cm)
+      sphere: 0.0,      // -8.00 D (近視) ~ +5.00 D (遠視)
+      astig: 0.0,       // 0.00 D ~ 4.00 D (循規散光，垂直子午線多 +astig D)
+      age: 15,          // 15 ~ 70 歲
+      iop: 15,          // 12 ~ 42 mmHg
+      glasses: false,   // 是否配戴矯正鏡片
+      showLabels: true,
+      chartMode: 'balloon' // 'balloon' | 'snellen' | 'astig'
+    };
+
+    // =========================================================================
+    // 2. 光學計算引擎（精確近軸雙面追蹤，確保焦點、眼軸、散光與鏡片完全自洽）
+    // =========================================================================
+    function traceParaxial(yStart, uStart, pSpec, pCornea, pLens, useSpec) {
+      const dGC = (OPTICS.xCornea - OPTICS.xSpectacle) / 1000; // m
+      const dCL = (OPTICS.xLens - OPTICS.xCornea) / 1000;      // m
+
+      let yC, u0;
+      if (useSpec) {
+        u0 = uStart - yStart * pSpec;
+        yC = yStart + u0 * dGC;
+      } else {
+        u0 = uStart;
+        yC = yStart + u0 * dGC;
+      }
+
+      const n1u1 = OPTICS.nAir * u0 - yC * pCornea;
+      const u1 = n1u1 / OPTICS.nAqueous;
+      const yL = yC + u1 * dCL;
+      const n2u2 = n1u1 - yL * pLens;
+      const u2 = n2u2 / OPTICS.nVitreous;
+
+      // 焦點 X 座標 (mm)
+      const xFocus = Math.abs(u2) > 1e-6 ? OPTICS.xLens - (yL / u2) * 1000 : 999;
+      return { yC, u0, u1, yL, u2, xFocus };
+    }
+
+    // 依球面度數 S 反推精確視網膜位置 xRetina（確保配戴處方 S 的鏡片時平行光精準落在視網膜上）
+    function computeRetinaX(sphereD) {
+      const res = traceParaxial(1.0, 0.0, sphereD, OPTICS.pCorneaBase, OPTICS.pLensRelaxed, true);
+      return THREE.MathUtils.clamp(res.xFocus, 9.6, 15.8);
+    }
+
+    function computeOpticalMetrics() {
+      // A. 瞳孔調光
+      const pupilDia = 8.0 - (state.brightness / 100) * 6.0; // 8.0 mm (暗) -> 2.0 mm (亮)
+      const pupilRad = pupilDia / 2;
+      const pupilArea = Math.PI * pupilRad * pupilRad;
+      const minArea = Math.PI * 1.0 * 1.0; // 2 mm 直徑為基準 1 倍
+      const areaRatio = pupilArea / minArea;
+
+      // B. 眼軸長
+      const xRetina = computeRetinaX(state.sphere);
+      const axialLength = xRetina - OPTICS.xCornea + 0.1; // 基準 24.00 mm
+
+      // C. 老花與 Hofstetter 調節幅度
+      const aaMax = Math.max(0.5, 18.5 - 0.30 * state.age);
+      // 教學設計：遠方靜態遠視保留未調節狀態以清楚呈現焦點在後，看近時啟動睫狀肌調節（受 aaMax 限制）
+      // 若戴矯正鏡片，先矯正球面與散光，再依看近缺口自動補上老花 Add
+      let accommUsed = 0;
+      let rxAdd = 0;
+
+      if (state.glasses) {
+        // 戴鏡後看遠歸零，看近需求為 state.objDemand；臨床舒適調節上限抓 0.65 * aaMax（留儲備）
+        const comfortableAA = aaMax * 0.65;
+        if (state.objDemand > comfortableAA) {
+          accommUsed = comfortableAA;
+          rxAdd = Math.ceil((state.objDemand - comfortableAA) * 4) / 4; // 以 0.25 D 進位
+        } else {
+          accommUsed = state.objDemand;
+          rxAdd = 0;
+        }
+      } else {
+        // 裸眼看近時：近視者因為焦點本來在前，所需調節較少；遠視者看近需額外補償
+        const effectiveNearDemand = Math.max(0, state.objDemand + Math.max(0, state.sphere * 0.25) - Math.max(0, -state.sphere));
+        accommUsed = Math.min(aaMax, effectiveNearDemand);
+      }
+
+      // 水晶體動態厚度與屈光力（1 D 調節約對應水晶體屈光力增加 ~1.18 D 以克服前房間隔衰減）
+      const pLensActual = OPTICS.pLensRelaxed + accommUsed * 1.18;
+      const lensThickness = 3.6 + Math.min(0.9, (accommUsed / 12.0) * 0.85);
+
+      // 角膜兩主子午線屈光力（循規散光：水平 0° 維持基準，垂直 90° 變陡增加 +astig）
+      const pCorneaH = OPTICS.pCorneaBase;
+      const pCorneaV = OPTICS.pCorneaBase + state.astig;
+
+      // 矯正鏡片在兩子午線的屈光力
+      // 若未戴鏡，pSpec = 0；戴鏡時水平矯正 sphere + add，垂直矯正 sphere - astig + add
+      const pSpecH = state.glasses ? (state.sphere + rxAdd) : 0;
+      const pSpecV = state.glasses ? (state.sphere - state.astig + rxAdd) : 0;
+
+      // 物體入射斜率（以距角膜之物距估算，yStart = 1 m 等效單位光線）
+      // 物距在角膜前 p = 1 / objDemand (m)，則在鏡片平面 xSpectacle 處發散斜率 uStart
+      const dGC = (OPTICS.xCornea - OPTICS.xSpectacle) / 1000;
+      let uStart = 0;
+      if (state.objDemand > 0.01) {
+        const pAtSpec = Math.max(0.15, (1 / state.objDemand) - dGC);
+        uStart = 1.0 / pAtSpec;
+      }
+
+      const traceH = traceParaxial(1.0, uStart, pSpecH, pCorneaH, pLensActual, state.glasses);
+      const traceV = traceParaxial(1.0, uStart, pSpecV, pCorneaV, pLensActual, state.glasses);
+
+      const xFocusH = traceH.xFocus;
+      const xFocusV = traceV.xFocus;
+      const xFocusMid = (xFocusH + xFocusV) / 2;
+
+      // 視網膜上的模糊圈半徑 (mm)，正比於瞳孔半徑與離焦距離（真實景深物理）
+      const distLensToRet = xRetina - OPTICS.xLens;
+      const rayAtRetH = Math.abs(traceH.yL + traceH.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(traceH.yC)));
+      const rayAtRetV = Math.abs(traceV.yL + traceV.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(traceV.yC)));
+
+      // 紅綠雙色測試之縱向色差近似（綠光焦點約偏前 +0.30 D、紅光焦點約偏後 -0.30 D）
+      const tRedH = traceParaxial(1.0, uStart, pSpecH, pCorneaH - 0.30, pLensActual, state.glasses);
+      const tRedV = traceParaxial(1.0, uStart, pSpecV, pCorneaV - 0.30, pLensActual, state.glasses);
+      const tGrnH = traceParaxial(1.0, uStart, pSpecH, pCorneaH + 0.30, pLensActual, state.glasses);
+      const tGrnV = traceParaxial(1.0, uStart, pSpecV, pCorneaV + 0.30, pLensActual, state.glasses);
+      const blurRedH = Math.abs(tRedH.yL + tRedH.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(tRedH.yC)));
+      const blurRedV = Math.abs(tRedV.yL + tRedV.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(tRedV.yC)));
+      const blurGrnH = Math.abs(tGrnH.yL + tGrnH.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(tGrnH.yC)));
+      const blurGrnV = Math.abs(tGrnV.yL + tGrnV.u2 * (distLensToRet / 1000)) * (pupilRad / Math.max(0.2, Math.abs(tGrnV.yC)));
+
+      // 青光眼嚴重度（> 21 mmHg 開始呈現教學級神經受損與管狀視野）
+      const glaucomaSeverity = THREE.MathUtils.clamp((state.iop - 21) / 21, 0, 1);
+      const cupDiscRatio = 0.30 + glaucomaSeverity * 0.55;
+
+      // 全眼總有效屈光力（水平面）
+      const dCL = (OPTICS.xLens - OPTICS.xCornea) / 1000;
+      const totalPowerH = pCorneaH + pLensActual - (dCL / OPTICS.nAqueous) * pCorneaH * pLensActual;
+
+      return {
+        pupilDia,
+        pupilRad,
+        pupilArea,
+        areaRatio,
+        xRetina,
+        axialLength,
+        aaMax,
+        accommUsed,
+        rxAdd,
+        pLensActual,
+        lensThickness,
+        pCorneaH,
+        pCorneaV,
+        pSpecH,
+        pSpecV,
+        xFocusH,
+        xFocusV,
+        xFocusMid,
+        sturmInterval: Math.abs(xFocusH - xFocusV),
+        defocusMm: xFocusMid - xRetina, // 負值 = 焦點在視網膜前（近視）；正值 = 焦點在後（遠視/老花）
+        blurH: rayAtRetH,
+        blurV: rayAtRetV,
+        blurRedH,
+        blurRedV,
+        blurGrnH,
+        blurGrnV,
+        glaucomaSeverity,
+        cupDiscRatio,
+        totalPowerH,
+        sphericalEquivalent: state.sphere - state.astig / 2
+      };
+    }
+
+    // =========================================================================
+    // 3. 建立 Three.js 3D 場景與眼球剖面解剖模型
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.5, 400);
+    camera.position.set(-4, 15, 56);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(-2, 0, 0);
+    controls.minDistance = 18;
+    controls.maxDistance = 120;
+
+    // 燈光配置
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.72);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(-22, 32, 30);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+    rimLight.position.set(28, -14, -22);
+    scene.add(rimLight);
+
+    const eyeRoot = new THREE.Group();
+    scene.add(eyeRoot);
+
+    // 參考光軸虛線
+    const axisGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-42, 0, 0),
+      new THREE.Vector3(22, 0, 0)
+    ]);
+    const axisMat = new THREE.LineDashedMaterial({
+      color: 0x64748b,
+      dashSize: 1.0,
+      gapSize: 0.7,
+      transparent: true,
+      opacity: 0.45
+    });
+    const axisLine = new THREE.Line(axisGeo, axisMat);
+    axisLine.computeLineDistances();
+    eyeRoot.add(axisLine);
+
+    // -------------------------------------------------------------------------
+    // 3.1 眼球外殼（鞏膜、脈絡膜、視網膜）：朝向 +Z 觀察者開啟 126° 縱向剖面
+    //     以角膜緣 x = -10.5 作為縮放支點，眼軸伸縮時角膜緣零縫隙
+    // -------------------------------------------------------------------------
+    const LIMBUS_X = -10.5;
+    const posteriorGroup = new THREE.Group();
+    posteriorGroup.position.set(LIMBUS_X, 0, 0);
+    eyeRoot.add(posteriorGroup);
+
+    function createCutawayShell(radius, thetaStart, thetaLength, color, opacity, side, roughness = 0.55) {
+      // phi 範圍 0.85π ~ 2.15π：在 +Z 面向鏡頭側開啟 126° 剖面窗，保留上方、下方與後方內壁
+      const geo = new THREE.SphereGeometry(radius, 48, 32, Math.PI * 0.85, Math.PI * 1.30, thetaStart, thetaLength);
+      geo.rotateZ(Math.PI / 2);
+      const mat = new THREE.MeshPhysicalMaterial({
+        color,
+        roughness,
+        metalness: 0.05,
+        transparent: opacity < 1,
+        opacity,
+        side,
+        depthWrite: opacity >= 0.95
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.x = -LIMBUS_X; // 使球心仍在世界座標 x = 0
+      return mesh;
+    }
+
+    // 鞏膜外殼（白色半透明，前緣於 x ≈ -10.5 與角膜緣無縫銜接）
+    const scleraMesh = createCutawayShell(12.7, 0.56, Math.PI - 0.56, 0xe2e8f0, 0.42, THREE.DoubleSide, 0.45);
+    posteriorGroup.add(scleraMesh);
+
+    // 脈絡膜中層（深紅褐色血管層）
+    const choroidMesh = createCutawayShell(12.3, 0.58, Math.PI - 0.58, 0x7f1d1d, 0.62, THREE.DoubleSide, 0.65);
+    posteriorGroup.add(choroidMesh);
+
+    // 視網膜內層（內徑精準為 12.0 mm，對應正視眼焦點 x = +12.0 mm）
+    const retinaMat = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      emissive: 0x78350f,
+      emissiveIntensity: 0.35,
+      roughness: 0.5,
+      side: THREE.BackSide
+    });
+    const retinaGeo = new THREE.SphereGeometry(12.0, 48, 32, Math.PI * 0.85, Math.PI * 1.30, 0.64, Math.PI - 0.64);
+    retinaGeo.rotateZ(Math.PI / 2);
+    const retinaMesh = new THREE.Mesh(retinaGeo, retinaMat);
+    retinaMesh.position.x = -LIMBUS_X;
+    posteriorGroup.add(retinaMesh);
+
+    // 黃斑部中央凹（Fovea）標記環（緊貼視網膜後極 x = +11.95）
+    const foveaGeo = new THREE.RingGeometry(0.45, 1.05, 32);
+    const foveaMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide });
+    const foveaMesh = new THREE.Mesh(foveaGeo, foveaMat);
+    foveaMesh.position.set(11.94 - LIMBUS_X, 0, 0);
+    foveaMesh.rotation.y = -Math.PI / 2;
+    posteriorGroup.add(foveaMesh);
+
+    // -------------------------------------------------------------------------
+    // 3.2 視神經與視神經盤（青光眼凹陷與變色區域，位於略偏鼻側 z = -2.9）
+    // -------------------------------------------------------------------------
+    const opticNerveGroup = new THREE.Group();
+    opticNerveGroup.position.set(12.25 - LIMBUS_X, -0.5, -2.9);
+    opticNerveGroup.rotation.y = 0.22;
+    posteriorGroup.add(opticNerveGroup);
+
+    const nerveSheathGeo = new THREE.CylinderGeometry(1.75, 2.05, 7.2, 24);
+    nerveSheathGeo.rotateZ(-Math.PI / 2);
+    const nerveMat = new THREE.MeshStandardMaterial({
+      color: 0xfdba74,
+      emissive: 0x000000,
+      roughness: 0.55
+    });
+    const nerveStalk = new THREE.Mesh(nerveSheathGeo, nerveMat);
+    nerveStalk.position.set(3.5, 0, 0);
+    opticNerveGroup.add(nerveStalk);
+
+    // 視神經盤邊緣（Optic Disc Rim）
+    const discRimGeo = new THREE.TorusGeometry(1.25, 0.22, 12, 28);
+    discRimGeo.rotateY(Math.PI / 2);
+    const discRimMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0x78350f, emissiveIntensity: 0.25 });
+    const discRim = new THREE.Mesh(discRimGeo, discRimMat);
+    discRim.position.set(-0.25, 0, 0);
+    opticNerveGroup.add(discRim);
+
+    // 視神經盤中央杯狀凹陷（Cupping，隨 IOP 升高加深變大變紅）
+    const cupGeo = new THREE.ConeGeometry(0.95, 1.8, 24, 1, true);
+    cupGeo.rotateZ(-Math.PI / 2);
+    const cupMat = new THREE.MeshStandardMaterial({
+      color: 0xfde68a,
+      emissive: 0x991b1b,
+      emissiveIntensity: 0.0,
+      side: THREE.DoubleSide
+    });
+    const opticCup = new THREE.Mesh(cupGeo, cupMat);
+    opticCup.position.set(0.15, 0, 0);
+    opticNerveGroup.add(opticCup);
+
+    // 青光眼眼壓推擠箭頭群組（高眼壓時顯示，指向視神經盤）
+    const pressureArrowsGroup = new THREE.Group();
+    eyeRoot.add(pressureArrowsGroup);
+    const pressureArrows = [];
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      const origin = new THREE.Vector3(3.5, Math.sin(ang) * 3.8, Math.cos(ang) * 3.8 - 1.0);
+      const target = new THREE.Vector3(10.8, -0.5, -2.6);
+      const dir = target.clone().sub(origin).normalize();
+      const arrow = new THREE.ArrowHelper(dir, origin, 4.2, 0xf87171, 1.1, 0.75);
+      pressureArrowsGroup.add(arrow);
+      pressureArrows.push(arrow);
+    }
+    pressureArrowsGroup.visible = false;
+
+    // -------------------------------------------------------------------------
+    // 3.3 角膜（透明前凸球面，支援散光時垂直／水平非對稱變形）
+    // -------------------------------------------------------------------------
+    const corneaGeo = new THREE.SphereGeometry(7.7, 40, 28, 0, Math.PI * 2, 0, 0.88);
+    corneaGeo.rotateZ(Math.PI / 2);
+    const corneaMat = new THREE.MeshPhysicalMaterial({
+      color: 0xbae6fd,
+      roughness: 0.08,
+      metalness: 0.0,
+      transmission: 0.72,
+      transparent: true,
+      opacity: 0.42,
+      ior: 1.376,
+      side: THREE.DoubleSide
+    });
+    const corneaMesh = new THREE.Mesh(corneaGeo, corneaMat);
+    corneaMesh.position.set(-4.35, 0, 0);
+    eyeRoot.add(corneaMesh);
+
+    // 角膜子午線輔助細環（讓散光時的「橄欖球形」曲率差一目了然）
+    const corneaHLineGeo = new THREE.BufferGeometry();
+    const corneaVLineGeo = new THREE.BufferGeometry();
+    const corneaHLine = new THREE.Line(corneaHLineGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.75 }));
+    const corneaVLine = new THREE.Line(corneaVLineGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 }));
+    eyeRoot.add(corneaHLine);
+    eyeRoot.add(corneaVLine);
+
+    // -------------------------------------------------------------------------
+    // 3.4 虹膜與動態瞳孔（隨環境亮度縮放 2 mm ~ 8 mm）
+    // -------------------------------------------------------------------------
+    const irisGroup = new THREE.Group();
+    irisGroup.position.set(OPTICS.xIris, 0, 0);
+    eyeRoot.add(irisGroup);
+
+    const irisMat = new THREE.MeshStandardMaterial({
+      color: 0x1e40af,
+      roughness: 0.65,
+      metalness: 0.1,
+      side: THREE.DoubleSide
+    });
+    let irisMesh = null;
+
+    function rebuildIris(pupilRadius) {
+      if (irisMesh) {
+        irisGroup.remove(irisMesh);
+        irisMesh.geometry.dispose();
+      }
+      // 剖面虹膜（與鞏膜同步於 +Z 面向鏡頭側開口 126°）
+      const outerR = 6.2;
+      const innerR = THREE.MathUtils.clamp(pupilRadius, 0.95, 4.3);
+      const geo = new THREE.RingGeometry(innerR, outerR, 48, 1, -Math.PI * 0.65, Math.PI * 1.30);
+      geo.rotateY(Math.PI / 2);
+      irisMesh = new THREE.Mesh(geo, irisMat);
+      irisGroup.add(irisMesh);
+    }
+    rebuildIris(2.05);
+
+    // 前房角小樑網排水警示環（青光眼高眼壓時變橘紅，於 +Z 開口對齊）
+    const angleRingGeo = new THREE.TorusGeometry(6.15, 0.26, 12, 36, Math.PI * 1.30);
+    angleRingGeo.rotateY(Math.PI / 2);
+    angleRingGeo.rotateX(-Math.PI * 0.65);
+    const angleRingMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.35
+    });
+    const angleRing = new THREE.Mesh(angleRingGeo, angleRingMat);
+    angleRing.position.set(-9.3, 0, 0);
+    eyeRoot.add(angleRing);
+
+    // -------------------------------------------------------------------------
+    // 3.5 水晶體、睫狀肌與懸韌帶（看近增厚變陡，老花受限與微黃硬化）
+    // -------------------------------------------------------------------------
+    const lensMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe,
+      roughness: 0.12,
+      metalness: 0.0,
+      transparent: true,
+      opacity: 0.58,
+      ior: 1.406,
+      side: THREE.DoubleSide
+    });
+    const lensGeo = new THREE.SphereGeometry(4.4, 36, 24);
+    const lensMesh = new THREE.Mesh(lensGeo, lensMat);
+    lensMesh.position.set(OPTICS.xLens, 0, 0);
+    eyeRoot.add(lensMesh);
+
+    // 睫狀體環（Ciliary Body，於 +Z 開口與剖面同步）
+    const ciliaryGeo = new THREE.TorusGeometry(6.55, 0.65, 14, 36, Math.PI * 1.30);
+    ciliaryGeo.rotateY(Math.PI / 2);
+    ciliaryGeo.rotateX(-Math.PI * 0.65);
+    const ciliaryMat = new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.65 });
+    const ciliaryMesh = new THREE.Mesh(ciliaryGeo, ciliaryMat);
+    ciliaryMesh.position.set(OPTICS.xLens, 0, 0);
+    eyeRoot.add(ciliaryMesh);
+
+    // 懸韌帶（Zonular Fibers）
+    const zonuleMat = new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.65 });
+    const zonuleGeo = new THREE.BufferGeometry();
+    const zonuleLines = new THREE.LineSegments(zonuleGeo, zonuleMat);
+    eyeRoot.add(zonuleLines);
+
+    function updateZonules(ciliaryScale, lensEqR) {
+      const pts = [];
+      const count = 18;
+      for (let i = 0; i < count; i++) {
+        const ang = -Math.PI * 0.62 + (i / (count - 1)) * (Math.PI * 1.24);
+        const yIn = Math.sin(ang) * lensEqR;
+        const zIn = -Math.cos(ang) * lensEqR;
+        const yOut = Math.sin(ang) * (6.3 * ciliaryScale);
+        const zOut = -Math.cos(ang) * (6.3 * ciliaryScale);
+        pts.push(OPTICS.xLens, yIn, zIn, OPTICS.xLens, yOut, zOut);
+      }
+      zonuleGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    }
+
+    // -------------------------------------------------------------------------
+    // 3.6 房水流動微粒（青光眼高眼壓時滯留於前房）
+    // -------------------------------------------------------------------------
+    const AQ_COUNT = 54;
+    const aqPositions = new Float32Array(AQ_COUNT * 3);
+    const aqPhases = new Float32Array(AQ_COUNT);
+    const aqAngles = new Float32Array(AQ_COUNT);
+    for (let i = 0; i < AQ_COUNT; i++) {
+      aqPhases[i] = Math.random();
+      aqAngles[i] = -Math.PI * 0.62 + Math.random() * Math.PI * 1.24;
+    }
+    const aqGeo = new THREE.BufferGeometry();
+    aqGeo.setAttribute('position', new THREE.BufferAttribute(aqPositions, 3));
+    const aqMat = new THREE.PointsMaterial({
+      color: 0x60a5fa,
+      size: 0.48,
+      transparent: true,
+      opacity: 0.85
+    });
+    const aqPoints = new THREE.Points(aqGeo, aqMat);
+    eyeRoot.add(aqPoints);
+
+    // -------------------------------------------------------------------------
+    // 3.7 矯正鏡片（位於 x = -24.0，隨度數切換凹透鏡／凸透鏡／柱面鏡形狀）
+    // -------------------------------------------------------------------------
+    const specGroup = new THREE.Group();
+    specGroup.position.set(OPTICS.xSpectacle, 0, 0);
+    specGroup.visible = false;
+    eyeRoot.add(specGroup);
+
+    const specMat = new THREE.MeshPhysicalMaterial({
+      color: 0x7dd3fc,
+      roughness: 0.08,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.42,
+      side: THREE.DoubleSide
+    });
+    let specMesh = null;
+    const specRim = new THREE.Mesh(
+      new THREE.TorusGeometry(6.8, 0.22, 12, 40),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 })
+    );
+    specRim.rotation.y = Math.PI / 2;
+    specGroup.add(specRim);
+
+    function rebuildSpectacleLens(sphereEff, cylEff) {
+      if (specMesh) {
+        specGroup.remove(specMesh);
+        specMesh.geometry.dispose();
+      }
+      // 以參數化旋轉體建立真實凹／凸雙面剖面鏡片
+      const rMax = 6.7;
+      const segR = 16;
+      const segA = 36;
+      const geo = new THREE.CylinderGeometry(rMax, rMax, 1.0, segA, 1, false);
+      geo.rotateZ(Math.PI / 2);
+      const pos = geo.attributes.position;
+      const avgPower = sphereEff - cylEff / 2;
+      const isConvex = avgPower > 0.05;
+      const isConcave = avgPower < -0.05;
+      const mag = Math.min(1.0, Math.abs(avgPower) / 6.0);
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        const rNorm = Math.min(1, Math.hypot(y, z) / rMax);
+        const sign = x >= 0 ? 1 : -1;
+        let halfThick = 0.45;
+        if (isConvex) {
+          halfThick = 0.22 + (1 - rNorm * rNorm) * (0.45 + mag * 0.85);
+        } else if (isConcave) {
+          halfThick = 0.22 + (rNorm * rNorm) * (0.45 + mag * 0.85);
+        }
+        // 若含散光，在垂直軸略微增厚示意柱面鏡
+        if (Math.abs(cylEff) > 0.25) {
+          halfThick += (Math.abs(y) / rMax) * 0.25;
+        }
+        pos.setX(i, sign * halfThick);
+      }
+      geo.computeVertexNormals();
+      specMesh = new THREE.Mesh(geo, specMat);
+      specGroup.add(specMesh);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3.8 物體箭頭（左側發光正立箭頭）與視網膜倒立實像
+    // -------------------------------------------------------------------------
+    const objectArrowGroup = new THREE.Group();
+    eyeRoot.add(objectArrowGroup);
+
+    function createBiColorArrow(length, radius, invertColors = false) {
+      const g = new THREE.Group();
+      const topColor = invertColors ? 0x34d399 : 0xf97316;
+      const botColor = invertColors ? 0xf97316 : 0x34d399;
+
+      const topShaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, length * 0.42, 12),
+        new THREE.MeshBasicMaterial({ color: topColor })
+      );
+      topShaft.position.y = length * 0.21;
+      g.add(topShaft);
+
+      const topCone = new THREE.Mesh(
+        new THREE.ConeGeometry(radius * 2.4, length * 0.22, 14),
+        new THREE.MeshBasicMaterial({ color: topColor })
+      );
+      topCone.position.y = length * 0.51;
+      g.add(topCone);
+
+      const botShaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, length * 0.42, 12),
+        new THREE.MeshBasicMaterial({ color: botColor })
+      );
+      botShaft.position.y = -length * 0.21;
+      g.add(botShaft);
+
+      const botCap = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.5, 12, 12),
+        new THREE.MeshBasicMaterial({ color: botColor })
+      );
+      botCap.position.y = -length * 0.43;
+      g.add(botCap);
+
+      return g;
+    }
+
+    const objArrow = createBiColorArrow(10.5, 0.24, false);
+    objectArrowGroup.add(objArrow);
+
+    // 視網膜上的倒立實像箭頭（旋轉 180°，紅尖朝下、綠尾朝上）
+    const retImageGroup = new THREE.Group();
+    eyeRoot.add(retImageGroup);
+    const retArrow = createBiColorArrow(4.2, 0.14, false);
+    retArrow.rotation.z = Math.PI; // 倒立！
+    retImageGroup.add(retArrow);
+
+    // 視網膜成像模糊光斑（橢圓形，反映水平／垂直獨立模糊圈！）
+    const blurSpotGeo = new THREE.CircleGeometry(1.0, 32);
+    blurSpotGeo.rotateY(-Math.PI / 2);
+    const blurSpotMat = new THREE.MeshBasicMaterial({
+      color: 0xfef08a,
+      transparent: true,
+      opacity: 0.65,
+      side: THREE.DoubleSide
+    });
+    const blurSpotMesh = new THREE.Mesh(blurSpotGeo, blurSpotMat);
+    eyeRoot.add(blurSpotMesh);
+
+    // -------------------------------------------------------------------------
+    // 3.9 3D 雙子午線光束與焦線標記（水平金色 0°、垂直青色 90°、成像主光線）
+    // -------------------------------------------------------------------------
+    const raysGroup = new THREE.Group();
+    eyeRoot.add(raysGroup);
+
+    const rayHMat = new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.9 });
+    const rayVMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
+    const chiefTopMat = new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.65 });
+    const chiefBotMat = new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.65 });
+
+    // 焦點／焦線 3D 視覺標記
+    const focalHMarker = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.14, 2.2, 10),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+    );
+    eyeRoot.add(focalHMarker);
+
+    const focalVMarker = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.14, 2.2, 10),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    focalVMarker.rotation.x = Math.PI / 2; // 垂直面光線匯聚成水平焦線
+    eyeRoot.add(focalVMarker);
+
+    const singleFocusSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.42, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    eyeRoot.add(singleFocusSphere);
+
+    function clearGroup(grp) {
+      while (grp.children.length > 0) {
+        const ch = grp.children[0];
+        if (ch.geometry) ch.geometry.dispose();
+        grp.remove(ch);
+      }
+    }
+
+    function buildOpticalRays(m) {
+      clearGroup(raysGroup);
+
+      // 依環境亮度調整光束不透明度（調光直覺視覺回饋）
+      const lightAlpha = 0.28 + (state.brightness / 100) * 0.72;
+      rayHMat.opacity = lightAlpha;
+      rayVMat.opacity = lightAlpha;
+
+      // 物體在 3D 視覺上的 X 位置（0 D 遠方放 -38，4 D 極近放 -28.5）
+      const xObjVis = -38.0 + (state.objDemand / 4.0) * 9.5;
+      objectArrowGroup.position.set(xObjVis, 0, 0);
+
+      // 依瞳孔半徑決定通過瞳孔的光線取樣高度（瞳孔縮小即截除邊緣光線！）
+      const maxRayR = Math.min(m.pupilRad * 0.92, 3.85);
+      const factors = [-1.0, -0.55, 0.0, 0.55, 1.0];
+
+      // 追蹤單條光線的 3D 折線點（沿平面 axis: 'H' = XZ 水平面，'V' = XY 垂直面）
+      function addMeridianRay(axis, f) {
+        const yPupil = f * maxRayR; // 在瞳孔處高度
+        // 計算對應在角膜與鏡片平面的高度（反向推算確保光束精準通過瞳孔邊緣）
+        const pCornea = axis === 'H' ? m.pCorneaH : m.pCorneaV;
+        const pSpec = axis === 'H' ? m.pSpecH : m.pSpecV;
+        const dGC = (OPTICS.xCornea - OPTICS.xSpectacle) / 1000;
+        const dCL = (OPTICS.xLens - OPTICS.xCornea) / 1000;
+        const dCI = (OPTICS.xIris - OPTICS.xCornea) / 1000;
+
+        let uUnit = 0;
+        if (state.objDemand > 0.01) {
+          const pAtSpec = Math.max(0.15, (1 / state.objDemand) - dGC);
+          uUnit = 1.0 / pAtSpec;
+        }
+        const unitTrace = traceParaxial(1.0, uUnit, pSpec, pCornea, m.pLensActual, state.glasses);
+        const yIrisUnit = unitTrace.yC + unitTrace.u1 * dCI;
+        const scale = Math.abs(yIrisUnit) > 1e-4 ? (yPupil / yIrisUnit) : yPupil;
+
+        const ySpec = scale;
+        const yCornea = unitTrace.yC * scale;
+        const yLens = unitTrace.yL * scale;
+        const u0 = unitTrace.u0 * scale;
+        const u2 = unitTrace.u2 * scale;
+        const yStartVis = ySpec - (uUnit * scale) * ((OPTICS.xSpectacle - xObjVis) / 1000);
+
+        // 光線畫到視網膜，若焦點在視網膜後則以淡虛線延伸至焦點處以便國中生看懂「焦點在後」
+        const xEnd = m.xRetina;
+        const yRet = yLens + u2 * ((xEnd - OPTICS.xLens) / 1000);
+
+        const toVec = (x, r) => axis === 'H' ? new THREE.Vector3(x, 0, r) : new THREE.Vector3(x, r, 0);
+        const pts = [
+          toVec(xObjVis, yStartVis),
+          toVec(OPTICS.xSpectacle, ySpec),
+          toVec(OPTICS.xCornea, yCornea),
+          toVec(OPTICS.xLens, yLens),
+          toVec(xEnd, yRet)
+        ];
+
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const line = new THREE.Line(geo, axis === 'H' ? rayHMat : rayVMat);
+        raysGroup.add(line);
+
+        // 若焦點落在視網膜後方，補畫延伸虛線至真實焦點
+        const xFoc = axis === 'H' ? m.xFocusH : m.xFocusV;
+        if (xFoc > xEnd + 0.35 && xFoc < 22.0) {
+          const extPts = [toVec(xEnd, yRet), toVec(xFoc, 0)];
+          const extGeo = new THREE.BufferGeometry().setFromPoints(extPts);
+          const extMat = new THREE.LineDashedMaterial({
+            color: axis === 'H' ? 0xfbbf24 : 0x38bdf8,
+            dashSize: 0.45,
+            gapSize: 0.35,
+            transparent: true,
+            opacity: lightAlpha * 0.72
+          });
+          const extLine = new THREE.Line(extGeo, extMat);
+          extLine.computeLineDistances();
+          raysGroup.add(extLine);
+        }
+      }
+
+      for (const f of factors) {
+        addMeridianRay('H', f);
+        addMeridianRay('V', f);
+      }
+
+      // 倒立實像主光線（從物體紅箭頭頂端經光心射向視網膜下方；綠尾端射向視網膜上方）
+      const xNodal = OPTICS.xLens + 1.2;
+      const objTopY = 5.2;
+      const imgScale = (m.xRetina - xNodal) / (xNodal - xObjVis);
+      const retBotY = -objTopY * imgScale;
+
+      const topRayGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(xObjVis, objTopY, 0),
+        new THREE.Vector3(xNodal, 0, 0),
+        new THREE.Vector3(m.xRetina - 0.15, retBotY, 0)
+      ]);
+      raysGroup.add(new THREE.Line(topRayGeo, chiefTopMat));
+
+      const botRayGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(xObjVis, -objTopY * 0.85, 0),
+        new THREE.Vector3(xNodal, 0, 0),
+        new THREE.Vector3(m.xRetina - 0.15, objTopY * 0.85 * imgScale, 0)
+      ]);
+      raysGroup.add(new THREE.Line(botRayGeo, chiefBotMat));
+
+      // 更新視網膜上倒立箭頭位置與清晰度（緊貼視網膜內壁 x = m.xRetina）
+      retImageGroup.position.set(m.xRetina - 0.14, 0, 0);
+      const retScale = THREE.MathUtils.clamp((Math.abs(retBotY) / 2.2), 0.5, 1.15);
+      retImageGroup.scale.setScalar(retScale);
+
+      // 更新模糊光斑（橢圓形反映散光水平／垂直差異）
+      blurSpotMesh.position.set(m.xRetina - 0.10, 0, 0);
+      const spotZ = Math.max(0.28, m.blurH * 1.15);
+      const spotY = Math.max(0.28, m.blurV * 1.15);
+      blurSpotMesh.scale.set(1, spotY, spotZ);
+      const avgBlur = (m.blurH + m.blurV) / 2;
+      blurSpotMat.opacity = THREE.MathUtils.clamp(0.85 - avgBlur * 0.14, 0.22, 0.85);
+      blurSpotMat.color.setHex(avgBlur < 0.25 ? 0xfef08a : 0xfb923c);
+
+      // 更新焦點與散光雙焦線標記
+      const hasAstigSplit = m.sturmInterval > 0.35;
+      focalHMarker.visible = hasAstigSplit;
+      focalVMarker.visible = hasAstigSplit;
+      singleFocusSphere.visible = !hasAstigSplit;
+
+      if (hasAstigSplit) {
+        focalHMarker.position.set(THREE.MathUtils.clamp(m.xFocusH, -2, 21), 0, 0);
+        focalVMarker.position.set(THREE.MathUtils.clamp(m.xFocusV, -2, 21), 0, 0);
+      } else {
+        singleFocusSphere.position.set(THREE.MathUtils.clamp(m.xFocusMid, -2, 21), 0, 0);
+      }
+    }
+
+    // 更新角膜散光輔助曲率線（清楚表現水平 vs 垂直曲率差）
+    function updateCorneaMeridians() {
+      const astigFactor = state.astig / 4.0;
+      // 垂直方向曲率變陡（Y 軸壓縮，前凸明顯），水平方向維持
+      const scaleY = 1.0 - astigFactor * 0.14;
+      const scaleZ = 1.0 + astigFactor * 0.08;
+      corneaMesh.scale.set(1.0, scaleY, scaleZ);
+
+      const hPts = [];
+      const vPts = [];
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        const t = -0.74 + (i / steps) * 1.48;
+        const x = -4.35 - Math.cos(t) * 7.75;
+        const r = Math.sin(t) * 7.75;
+        hPts.push(new THREE.Vector3(x, 0, r * scaleZ));
+        vPts.push(new THREE.Vector3(x, r * scaleY, 0));
+      }
+      corneaHLineGeo.setFromPoints(hPts);
+      corneaVLineGeo.setFromPoints(vPts);
+    }
+
+    // =========================================================================
+    // 4. 3D 解剖標籤（HTML 投影層，清晰不模糊）
+    // =========================================================================
+    const labelsLayer = document.getElementById('labels-layer');
+    const labelDefs = [
+      { id: 'cornea', text: '角膜（主折射 73%）', pos: new THREE.Vector3(-12.2, 4.8, 0), cls: '' },
+      { id: 'iris', text: '虹膜 ／ 瞳孔（調光）', pos: new THREE.Vector3(-8.5, 6.4, 0), cls: 'accent-cyan' },
+      { id: 'angle', text: '前房角（房水排出）', pos: new THREE.Vector3(-9.3, -6.2, 0), cls: '' },
+      { id: 'lens', text: '水晶體（調焦）', pos: new THREE.Vector3(-6.9, 3.6, 2.2), cls: '' },
+      { id: 'ciliary', text: '睫狀肌 ／ 懸韌帶', pos: new THREE.Vector3(-6.9, -7.2, 0), cls: '' },
+      { id: 'retina', text: '視網膜（倒立實像）', pos: new THREE.Vector3(12.0, 5.2, 0), cls: 'accent-gold' },
+      { id: 'nerve', text: '視神經盤', pos: new THREE.Vector3(15.2, -1.2, -3.2), cls: 'accent-red' }
+    ];
+
+    const labelNodes = labelDefs.map(def => {
+      const el = document.createElement('div');
+      el.className = `label-3d ${def.cls}`;
+      el.textContent = def.text;
+      labelsLayer.appendChild(el);
+      return { def, el };
+    });
+
+    function updateLabels(xRetina) {
+      labelsLayer.style.display = state.showLabels ? 'block' : 'none';
+      if (!state.showLabels) return;
+
+      labelDefs[5].pos.x = xRetina;
+      labelDefs[6].pos.x = xRetina + 3.4;
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const tmp = new THREE.Vector3();
+
+      for (const item of labelNodes) {
+        tmp.copy(item.def.pos).project(camera);
+        if (tmp.z > 1) {
+          item.el.style.opacity = '0';
+          continue;
+        }
+        const sx = (tmp.x * 0.5 + 0.5) * w;
+        const sy = (-tmp.y * 0.5 + 0.5) * h;
+        // 避開右側面板覆蓋區域
+        const visible = sx > 20 && sx < w - 355 && sy > 90 && sy < h - 24;
+        item.el.style.opacity = visible ? '1' : '0';
+        item.el.style.left = `${sx}px`;
+        item.el.style.top = `${sy}px`;
+      }
+    }
+
+    // =========================================================================
+    // 5. 眼科驗光視標模擬（紅屋熱氣球 ／ C 與 E 視力表 ／ 散光鐘面＋紅綠雙色）
+    //    整合真實視網膜模糊圈（獨立 X/Y 軸）、瞳孔景深、暗視覺去飽和與青光眼管狀視野
+    // =========================================================================
+    const visionCanvas = document.getElementById('vision-canvas');
+    const vCtx = visionCanvas.getContext('2d');
+    const duoLayer = document.getElementById('duochrome-layer');
+    const duoRedCanvas = document.getElementById('duo-red-canvas');
+    const duoGreenCanvas = document.getElementById('duo-green-canvas');
+    const feOpticalBlur = document.getElementById('fe-optical-blur');
+    const feBlurRed = document.getElementById('fe-blur-red');
+    const feBlurGreen = document.getElementById('fe-blur-green');
+    const glaucomaVignette = document.getElementById('glaucoma-vignette');
+
+    // 圖 1：電腦驗光經典「紅屋熱氣球」（草原公路、遠山、紅屋頂小屋、彩色熱氣球）
+    function drawAutoRefractorBalloon(ctx, w, h) {
+      // 藍天漸層
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+      sky.addColorStop(0, '#0284c7');
+      sky.addColorStop(0.6, '#38bdf8');
+      sky.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h * 0.58);
+
+      // 白雲（左右兩側，便於觀察青光眼周邊缺損）
+      const drawCloud = (cx, cy, s) => {
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22 * s, 0, Math.PI * 2);
+        ctx.arc(cx + 20 * s, cy - 8 * s, 26 * s, 0, Math.PI * 2);
+        ctx.arc(cx + 44 * s, cy, 20 * s, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawCloud(56, 62, 0.95);
+      drawCloud(468, 56, 0.9);
+
+      // 遠方山脈
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.56);
+      ctx.lineTo(95, h * 0.36);
+      ctx.lineTo(195, h * 0.50);
+      ctx.lineTo(310, h * 0.38);
+      ctx.lineTo(435, h * 0.49);
+      ctx.lineTo(540, h * 0.34);
+      ctx.lineTo(w, h * 0.48);
+      ctx.lineTo(w, h * 0.58);
+      ctx.closePath();
+      ctx.fill();
+
+      // 綠色草原
+      const grass = ctx.createLinearGradient(0, h * 0.55, 0, h);
+      grass.addColorStop(0, '#65a30d');
+      grass.addColorStop(0.5, '#4d7c0f');
+      grass.addColorStop(1, '#365314');
+      ctx.fillStyle = grass;
+      ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+      // 透視筆直公路
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5 - 12, h * 0.56);
+      ctx.lineTo(w * 0.5 + 12, h * 0.56);
+      ctx.lineTo(w * 0.5 + 140, h);
+      ctx.lineTo(w * 0.5 - 140, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // 公路中央白色虛線
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 5;
+      ctx.setLineDash([18, 16]);
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5, h * 0.57);
+      ctx.lineTo(w * 0.5, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 左右周邊路樹與圍欄（用於對比青光眼周邊變黑）
+      const drawTree = (tx, ty, sc) => {
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(tx - 6 * sc, ty, 12 * sc, 36 * sc);
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(tx, ty - 8 * sc, 28 * sc, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(tx - 6 * sc, ty - 14 * sc, 18 * sc, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawTree(64, 214, 1.15);
+      drawTree(534, 214, 1.15);
+      drawTree(136, 198, 0.72);
+      drawTree(468, 198, 0.72);
+
+      // 經典地平線「紅屋頂小白屋」
+      const hx = w * 0.5 - 32;
+      const hy = h * 0.56 - 24;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(hx, hy, 64, 34);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(hx, hy, 64, 34);
+      // 紅屋頂
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(hx - 10, hy);
+      ctx.lineTo(hx + 32, hy - 28);
+      ctx.lineTo(hx + 74, hy);
+      ctx.closePath();
+      ctx.fill();
+      // 窗戶與門（細節極易看出輕微近視模糊！）
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(hx + 25, hy + 13, 14, 21);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(hx + 8, hy + 10, 12, 12);
+      ctx.fillRect(hx + 44, hy + 10, 12, 12);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(hx + 8, hy + 10, 12, 12);
+      ctx.strokeRect(hx + 44, hy + 10, 12, 12);
+
+      // 經典空中「彩色條紋熱氣球」
+      const bx = w * 0.5;
+      const by = 82;
+      // 吊籃與繩索
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx - 12, by + 44);
+      ctx.lineTo(bx - 7, by + 62);
+      ctx.moveTo(bx + 12, by + 44);
+      ctx.lineTo(bx + 7, by + 62);
+      ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(bx - 10, by + 62, 20, 15);
+      // 球體主體
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(bx, by, 44, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(bx - 48, by - 48, 96, 96);
+      // 黃藍白直條紋（可清晰看出散光橫縱清晰度差！）
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(bx - 26, by - 48, 16, 96);
+      ctx.fillRect(bx + 10, by - 48, 16, 96);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(bx - 8, by - 48, 16, 96);
+      // 橫向裝飾白線
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(bx - 48, by - 6, 96, 12);
+      ctx.restore();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(bx, by, 44, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 繪製標準 Landolt C（缺口方向：0=右, 1=下, 2=左, 3=上）
+    function drawLandoltC(ctx, cx, cy, outerR, dir) {
+      const strokeW = outerR * 0.4;
+      const r = outerR - strokeW * 0.5;
+      const gapHalf = 0.28; // 標準 1/5 外徑缺口
+      const baseAngle = dir * (Math.PI / 2);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = strokeW;
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, baseAngle + gapHalf, baseAngle + Math.PI * 2 - gapHalf);
+      ctx.stroke();
+    }
+
+    // 繪製標準 Snellen E（開口方向：0=右, 1=下, 2=左, 3=上）
+    function drawSnellenE(ctx, cx, cy, size, dir) {
+      const bar = size / 5;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(dir * (Math.PI / 2));
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-size / 2, -size / 2, bar, size);
+      ctx.fillRect(-size / 2, -size / 2, size, bar);
+      ctx.fillRect(-size / 2, -bar / 2, size, bar);
+      ctx.fillRect(-size / 2, size / 2 - bar, size, bar);
+      ctx.restore();
+    }
+
+    // 圖 2：台灣學校健檢「C 字 ／ E 字視力檢查表」
+    function drawSnellenChart(ctx, w, h) {
+      // 燈箱白底
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+
+      // 頂部標題
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('標準視力檢查表（Landolt C ／ Snellen E）', w / 2, 32);
+
+      const rows = [
+        { label: '0.1', y: 88,  size: 56, items: [{ t: 'E', d: 0 }, { t: 'C', d: 2 }] },
+        { label: '0.3', y: 158, size: 38, items: [{ t: 'C', d: 3 }, { t: 'E', d: 1 }, { t: 'C', d: 0 }, { t: 'E', d: 2 }] },
+        { label: '0.5', y: 214, size: 28, items: [{ t: 'E', d: 2 }, { t: 'C', d: 1 }, { t: 'E', d: 3 }, { t: 'C', d: 0 }, { t: 'E', d: 1 }] },
+        { label: '0.8', y: 260, size: 20, items: [{ t: 'C', d: 0 }, { t: 'E', d: 3 }, { t: 'C', d: 2 }, { t: 'E', d: 0 }, { t: 'C', d: 1 }, { t: 'E', d: 2 }] },
+        { label: '1.0', y: 298, size: 15, items: [{ t: 'E', d: 1 }, { t: 'C', d: 3 }, { t: 'E', d: 0 }, { t: 'C', d: 2 }, { t: 'E', d: 3 }, { t: 'C', d: 0 }, { t: 'E', d: 1 }] },
+        { label: '1.2', y: 330, size: 12, items: [{ t: 'C', d: 2 }, { t: 'E', d: 0 }, { t: 'C', d: 1 }, { t: 'E', d: 3 }, { t: 'C', d: 0 }, { t: 'E', d: 2 }, { t: 'C', d: 3 }] }
+      ];
+
+      for (const r of rows) {
+        // 左側視力數值刻度
+        ctx.fillStyle = r.label === '1.0' ? '#15803d' : '#64748b';
+        ctx.font = 'bold 16px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(r.label, 28, r.y + 6);
+
+        // 右側標準色條（0.8 綠線、1.0 紅線參考）
+        if (r.label === '0.8') {
+          ctx.fillStyle = '#16a34a';
+          ctx.fillRect(88, r.y + 15, w - 130, 3);
+        } else if (r.label === '1.0') {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(88, r.y + 12, w - 130, 3);
+        }
+
+        const n = r.items.length;
+        const span = Math.min(390, (n - 1) * (r.size * 2.15 + 16));
+        const startX = w / 2 + 12 - span / 2;
+        const step = n > 1 ? span / (n - 1) : 0;
+
+        r.items.forEach((it, idx) => {
+          const cx = startX + idx * step;
+          if (it.t === 'C') drawLandoltC(ctx, cx, r.y, r.size / 2, it.d);
+          else drawSnellenE(ctx, cx, r.y, r.size, it.d);
+        });
+      }
+    }
+
+    // 圖 3：驗光「散光鐘面圖 ＋ 紅綠雙色測試」
+    function drawAstigAndDuochrome(ctx, w, h) {
+      // 左半邊（寬度 56%）：散光鐘面圖（Astigmatism Clock Dial）
+      const leftW = Math.round(w * 0.56);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = leftW * 0.5;
+      const cy = h * 0.53;
+      const rIn = 34;
+      const rOut = 114;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('散光鐘面圖（觀察橫／直線清晰度）', cx, 26);
+
+      // 12 方向三線放射鐘面（0° 水平與 90° 垂直在散光時對比最鮮明）
+      for (let hr = 0; hr < 12; hr++) {
+        const ang = (hr * 30 - 90) * (Math.PI / 180);
+        const perp = ang + Math.PI / 2;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.6;
+        for (const offset of [-5, 0, 5]) {
+          const ox = Math.cos(perp) * offset;
+          const oy = Math.sin(perp) * offset;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * rIn + ox, cy + Math.sin(ang) * rIn + oy);
+          ctx.lineTo(cx + Math.cos(ang) * rOut + ox, cy + Math.sin(ang) * rOut + oy);
+          ctx.stroke();
+        }
+        // 鐘面數字
+        const num = hr === 0 ? 12 : hr;
+        const tx = cx + Math.cos(ang) * (rOut + 18);
+        const ty = cy + Math.sin(ang) * (rOut + 18) + 5;
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(String(num), tx, ty);
+      }
+
+      // 中心點
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 分隔線
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(leftW, 0);
+      ctx.lineTo(leftW, h);
+      ctx.stroke();
+
+      // 右半邊由雙色疊層繪製（紅底／綠底各自套用物理縱向色差模糊濾鏡）
+      const drawHalf = (canvas, bg, title) => {
+        const c = canvas.getContext('2d');
+        const cw = canvas.width;
+        const ch = canvas.height;
+        c.fillStyle = bg;
+        c.fillRect(0, 0, cw, ch);
+        c.fillStyle = 'rgba(0,0,0,0.78)';
+        c.font = 'bold 15px sans-serif';
+        c.textAlign = 'center';
+        c.fillText(title, cw / 2, 26);
+
+        // 標準雙色黑環與視標字
+        drawLandoltC(c, cw * 0.26, ch * 0.60, 24, 0);
+        c.strokeStyle = '#000000';
+        c.lineWidth = 5;
+        c.beginPath();
+        c.arc(cw * 0.52, ch * 0.60, 22, 0, Math.PI * 2);
+        c.stroke();
+        c.beginPath();
+        c.arc(cw * 0.52, ch * 0.60, 10, 0, Math.PI * 2);
+        c.stroke();
+        drawSnellenE(c, cw * 0.78, ch * 0.60, 44, 2);
+      };
+
+      drawHalf(duoRedCanvas, '#dc2626', '紅底（近視較清楚）');
+      drawHalf(duoGreenCanvas, '#16a34a', '綠底（遠視較清楚）');
+    }
+
+    function renderActiveOptometryChart() {
+      const w = visionCanvas.width;
+      const h = visionCanvas.height;
+      duoLayer.classList.toggle('active', state.chartMode === 'astig');
+      if (state.chartMode === 'balloon') {
+        drawAutoRefractorBalloon(vCtx, w, h);
+      } else if (state.chartMode === 'snellen') {
+        drawSnellenChart(vCtx, w, h);
+      } else {
+        drawAstigAndDuochrome(vCtx, w, h);
+      }
+    }
+    renderActiveOptometryChart();
+
+    function updatePatientVision(m) {
+      // 視網膜模糊圈半徑 (mm) 換算為畫面像素模糊量：
+      // 1° ≈ 0.297 mm 視網膜尺度，乘數 32 可於 -0.75 D 至 -8.00 D 呈現真實漸進模糊
+      const BLUR_GAIN = 32.0;
+      const bx = THREE.MathUtils.clamp(m.blurH * BLUR_GAIN, 0, 12);
+      const by = THREE.MathUtils.clamp(m.blurV * BLUR_GAIN, 0, 12);
+      feOpticalBlur.setAttribute('stdDeviation', `${bx.toFixed(2)} ${by.toFixed(2)}`);
+
+      // 紅綠雙色測試獨立模糊濾鏡（色差 ±0.30 D，真實反映近視偏紅清晰、遠視偏綠清晰）
+      const rBx = THREE.MathUtils.clamp(m.blurRedH * BLUR_GAIN, 0, 12);
+      const rBy = THREE.MathUtils.clamp(m.blurRedV * BLUR_GAIN, 0, 12);
+      const gBx = THREE.MathUtils.clamp(m.blurGrnH * BLUR_GAIN, 0, 12);
+      const gBy = THREE.MathUtils.clamp(m.blurGrnV * BLUR_GAIN, 0, 12);
+      feBlurRed.setAttribute('stdDeviation', `${rBx.toFixed(2)} ${rBy.toFixed(2)}`);
+      feBlurGreen.setAttribute('stdDeviation', `${gBx.toFixed(2)} ${gBy.toFixed(2)}`);
+
+      // 環境亮度與桿細胞暗視覺去飽和度（暗處偏灰階且變暗）
+      const brightFactor = 0.28 + (state.brightness / 100) * 0.84;
+      const grayFactor = state.brightness < 25 ? ((25 - state.brightness) / 25) * 0.85 : 0;
+      const toneStr = `brightness(${brightFactor.toFixed(2)}) grayscale(${grayFactor.toFixed(2)})`;
+      visionCanvas.style.filter = `url(#optical-blur-filter) ${toneStr}`;
+      duoRedCanvas.style.filter = `url(#optical-blur-red) ${toneStr}`;
+      duoGreenCanvas.style.filter = `url(#optical-blur-green) ${toneStr}`;
+
+      // 青光眼周邊黑影（管狀視野）：即使戴眼鏡也無法消除
+      if (m.glaucomaSeverity > 0.01) {
+        const innerClear = Math.max(14, 68 - m.glaucomaSeverity * 54);
+        const outerBlack = Math.max(innerClear + 12, 98 - m.glaucomaSeverity * 50);
+        glaucomaVignette.style.background = `radial-gradient(circle at 50% 48%, rgba(0,0,0,0) ${innerClear}%, rgba(0,0,0,0.90) ${outerBlack}%, rgba(0,0,0,0.99) 100%)`;
+      } else {
+        glaucomaVignette.style.background = 'none';
+      }
+
+      // 清晰度百分比條（以視網膜最大模糊像素換算）
+      const maxBlurPx = Math.max(bx, by);
+      const clarityPct = Math.round(THREE.MathUtils.clamp(100 * Math.exp(-maxBlurPx * 0.24), 5, 100));
+      document.getElementById('clarity-label').textContent = `成像清晰度 ${clarityPct}%`;
+      document.getElementById('clarity-bar').style.width = `${clarityPct}%`;
+
+      // 更新狀態徽章與文字說明
+      const badge = document.getElementById('vision-status-badge');
+      const caption = document.getElementById('vision-caption');
+      const avgBlurPx = (bx + by) / 2;
+      const astigDiffPx = Math.abs(bx - by);
+
+      badge.classList.remove('warn', 'danger');
+
+      if (m.glaucomaSeverity > 0.25 && avgBlurPx > 0.9) {
+        badge.textContent = '視野缺損＋模糊';
+        badge.classList.add('danger');
+        caption.textContent = '周邊景物因視神經受壓變黑，且中央驗光圖失焦模糊；鏡片可讓中央變清楚，無法消除周邊黑影。';
+      } else if (m.glaucomaSeverity > 0.25) {
+        badge.textContent = '管狀視野缺損';
+        badge.classList.add('danger');
+        caption.textContent = '中央熱氣球與視標字體仍然清晰（焦點未偏移），但四周路樹與邊緣視野已因視神經受損而變黑。';
+      } else if (astigDiffPx > 0.85) {
+        badge.textContent = '散光方向性重影';
+        badge.classList.add('warn');
+        caption.textContent = '水平與垂直焦點分離造成單方向拖影模糊；切換「散光＋紅綠」可清楚看見橫線與直線清晰度不同。';
+      } else if (avgBlurPx > 0.75) {
+        badge.textContent = m.defocusMm < 0 ? '近視失焦模糊' : '遠視／老花模糊';
+        badge.classList.add('warn');
+        caption.textContent = m.defocusMm < 0
+          ? '焦點落在視網膜前方，驗光圖片整體變糊且小字難以辨認；戴上凹透鏡或於強光下縮瞳可改善清晰度。'
+          : '焦點落在視網膜後方，驗光圖片失焦變糊；戴上凸透鏡或老花附加鏡片後可立即恢復銳利清晰。';
+      } else if (state.brightness < 20) {
+        badge.textContent = '暗視覺（低彩度）';
+        caption.textContent = '暗室中瞳孔擴張並由桿細胞主導暗視覺，驗光圖輪廓清楚但畫面偏暗且色彩減弱。';
+      } else {
+        badge.textContent = '清晰對焦';
+        caption.textContent = '焦點精準落在視網膜黃斑部，驗光圖案與視力表 1.0 字標皆銳利清晰，中央與周邊視野完整。';
+      }
+    }
+
+    // =========================================================================
+    // 6. 單句繁體中文動態解說生成器（每次拉動滑桿立即產生一句精準說明）
+    // =========================================================================
+    const expBox = document.getElementById('explanation-box');
+    const expTag = document.getElementById('explanation-tag');
+    const expText = document.getElementById('explanation-text');
+    let flashTimer = null;
+
+    function showSingleSentence(tag, sentence) {
+      expTag.textContent = tag;
+      expText.textContent = sentence;
+      expBox.classList.remove('flash');
+      void expBox.offsetWidth;
+      expBox.classList.add('flash');
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => expBox.classList.remove('flash'), 650);
+    }
+
+    function generateExplanation(source, m) {
+      switch (source) {
+        case 'brightness':
+          if (state.brightness <= 20) {
+            return `環境變暗使虹膜放鬆、瞳孔擴張至 ${m.pupilDia.toFixed(1)} mm（進光面積放大 ${m.areaRatio.toFixed(1)} 倍），並由高敏感度桿細胞接手暗視覺。`;
+          } else if (state.brightness >= 80) {
+            return `環境變亮觸發瞳孔收縮至 ${m.pupilDia.toFixed(1)} mm，阻擋過多光線保護視網膜，同時縮小模糊圈增加景深。`;
+          }
+          return `虹膜自動調整瞳孔直徑為 ${m.pupilDia.toFixed(1)} mm，讓適當光量進入視網膜並由錐細胞呈現色彩細節。`;
+
+        case 'distance':
+          if (state.objDemand <= 0.1) {
+            return '看遠處物體時平行光進入眼球，睫狀肌放鬆使水晶體變薄，以降低屈光力對焦。';
+          }
+          if (!state.glasses && m.defocusMm > 0.45 && state.age >= 40) {
+            return `看近需增加調節力，但 ${state.age} 歲水晶體已硬化無法充分變厚，導致焦點退到視網膜後方而模糊。`;
+          }
+          if (state.glasses && m.rxAdd > 0) {
+            return `看近時水晶體調節不足，已透過矯正鏡片附加 +${m.rxAdd.toFixed(2)} D 老花度數將焦點拉回視網膜。`;
+          }
+          return `物體拉近至 ${Math.round(100 / state.objDemand)} cm，睫狀肌收縮、懸韌帶放鬆讓水晶體增厚至 ${m.lensThickness.toFixed(2)} mm 以拉回近焦。`;
+
+        case 'sphere':
+          if (state.sphere < -0.1) {
+            return state.glasses
+              ? `近視 ${Math.abs(state.sphere).toFixed(2)} D 使眼軸拉長至 ${m.axialLength.toFixed(2)} mm，配戴凹透鏡先發散光線後已精準落回視網膜。`
+              : `近視使眼軸拉長至 ${m.axialLength.toFixed(2)} mm，光線過早匯聚並落在視網膜前方，造成看遠模糊。`;
+          } else if (state.sphere > 0.1) {
+            return state.glasses
+              ? `遠視 +${state.sphere.toFixed(2)} D 使眼軸縮短至 ${m.axialLength.toFixed(2)} mm，配戴凸透鏡提前會聚光線後已精準落回視網膜。`
+              : `遠視使眼軸縮短至 ${m.axialLength.toFixed(2)} mm，未調節時光線會聚不及、焦點落在視網膜後方。`;
+          }
+          return '球面屈光回到 0.00 D，眼軸維持標準 24.00 mm，遠方平行光準確落在視網膜黃斑部。';
+
+        case 'astig':
+          if (state.astig >= 0.25) {
+            return state.glasses
+              ? `角膜水平與垂直曲率差達 −${state.astig.toFixed(2)} D，已由柱面鏡補償垂直軸屈光差，使雙焦線重新合一。`
+              : `角膜呈橄欖球狀非對稱曲率，垂直面（青色）比水平面（金色）提早聚焦，形成兩條相距 ${m.sturmInterval.toFixed(2)} mm 的焦線。`;
+          }
+          return '角膜恢復對稱正球面曲率，水平與垂直兩組光束重新匯聚於單一焦點。';
+
+        case 'age':
+          if (state.age >= 42 && state.objDemand > 0.5) {
+            return state.glasses
+              ? `${state.age} 歲平均調節力降至 ${m.aaMax.toFixed(1)} D，透過鏡片老花附加度數 +${m.rxAdd.toFixed(2)} D 已恢復近距離清晰對焦。`
+              : `${state.age} 歲水晶體硬化使最大調節力僅剩 ${m.aaMax.toFixed(1)} D，看近時無法充分變厚，焦點退至視網膜後方形成老花。`;
+          } else if (state.age >= 42) {
+            return `${state.age} 歲水晶體彈性下降使調節力降至 ${m.aaMax.toFixed(1)} D；看遠幾乎不受影響，將「物體距離」拉近即可觀察老花失焦。`;
+          }
+          return `${state.age} 歲水晶體彈性佳，最大調節幅度達 ${m.aaMax.toFixed(1)} D，看遠看近皆可快速變厚對焦。`;
+
+        case 'iop':
+          if (state.iop > 21) {
+            return `眼壓升至 ${state.iop} mmHg 使前房角房水滯留並壓迫視神經盤凹陷，焦點未跑掉但周邊視野逐漸變黑（管狀視野）。`;
+          }
+          return `眼壓維持正常 ${state.iop} mmHg，前房房水順暢排出，視神經盤結構健康且周邊視野完整。`;
+
+        case 'glasses':
+          if (state.glasses) {
+            if (state.iop > 21) {
+              return '戴上矯正鏡片能將屈光焦點拉回視網膜，但無法修復高眼壓造成的青光眼視神經受損與視野黑影。';
+            }
+            if (state.sphere === 0 && state.astig === 0 && m.rxAdd === 0) {
+              return '目前裸眼已正常對焦於視網膜，不需額外鏡片度數。';
+            }
+            return '矯正鏡片於角膜前 12 mm 預先調整入射光線角度，使水平與垂直光束重新精準聚焦於視網膜。';
+          }
+          return '已取下矯正鏡片，恢復顯示裸眼真實的焦點偏移與模糊圈狀態。';
+
+        default:
+          return '目前為標準正視眼，平行光經角膜與水晶體兩次折射後，在視網膜黃斑部形成清晰的倒立縮小實像。';
+      }
+    }
+
+    // =========================================================================
+    // 7. 整合刷新函式（同步更新 3D 模型、數值面板、公式計算與模擬視野）
+    // =========================================================================
+    let currentMetrics = computeOpticalMetrics();
+
+    function updateAll(triggerSource = null) {
+      const m = computeOpticalMetrics();
+      currentMetrics = m;
+
+      // 1. 眼球眼軸伸縮（以角膜緣 LIMBUS_X 為支點，確保前緣無縫且視網膜精準落於 m.xRetina）
+      const backScaleX = (m.xRetina - LIMBUS_X) / (OPTICS.xRetinaBase - LIMBUS_X);
+      posteriorGroup.scale.set(backScaleX, 1, 1);
+
+      // 2. 瞳孔大小與虹膜重建
+      rebuildIris(m.pupilRad);
+
+      // 3. 視網膜明暗視覺微調（暗處呈現微冷桿細胞活躍光澤，亮處呈現暖金錐細胞光澤）
+      const darkT = 1 - state.brightness / 100;
+      retinaMat.color.setRGB(
+        THREE.MathUtils.lerp(0.96, 0.48, darkT),
+        THREE.MathUtils.lerp(0.62, 0.56, darkT),
+        THREE.MathUtils.lerp(0.05, 0.72, darkT)
+      );
+
+      // 4. 水晶體厚薄、硬化微黃色澤與睫狀肌收縮
+      const accommFrac = THREE.MathUtils.clamp(m.accommUsed / 10.0, 0, 1);
+      const lensScaleX = (m.lensThickness / 3.6) * 0.42;
+      const lensEqR = 4.4 * (1 - accommFrac * 0.08);
+      lensMesh.scale.set(lensScaleX, 1 - accommFrac * 0.08, 1 - accommFrac * 0.08);
+      lensMesh.position.x = OPTICS.xLens - accommFrac * 0.25;
+
+      // 隨年齡微幅變黃（生理性核硬化視覺提示）
+      const ageT = THREE.MathUtils.clamp((state.age - 15) / 55, 0, 1);
+      lensMat.color.setRGB(
+        THREE.MathUtils.lerp(0.88, 0.96, ageT),
+        THREE.MathUtils.lerp(0.95, 0.87, ageT),
+        THREE.MathUtils.lerp(1.0, 0.55, ageT)
+      );
+
+      const ciliaryScale = 1.0 - accommFrac * 0.07;
+      ciliaryMesh.scale.set(1, ciliaryScale, ciliaryScale);
+      updateZonules(ciliaryScale, lensEqR);
+
+      // 5. 角膜散光非對稱曲率
+      updateCorneaMeridians();
+
+      // 6. 青光眼：前房角排水警示、視神經盤凹陷加深與壓力箭頭
+      const g = m.glaucomaSeverity;
+      angleRingMat.color.setRGB(
+        THREE.MathUtils.lerp(0.22, 0.97, g),
+        THREE.MathUtils.lerp(0.74, 0.28, g),
+        THREE.MathUtils.lerp(0.97, 0.28, g)
+      );
+      angleRingMat.emissiveIntensity = 0.3 + g * 1.1;
+
+      opticCup.scale.set(1.0 + g * 2.1, 0.45 + g * 0.85, 0.45 + g * 0.85);
+      opticCup.position.x = 0.15 + g * 1.1;
+      cupMat.emissiveIntensity = g * 0.95;
+      nerveMat.color.setRGB(
+        THREE.MathUtils.lerp(0.99, 0.88, g),
+        THREE.MathUtils.lerp(0.73, 0.35, g),
+        THREE.MathUtils.lerp(0.45, 0.35, g)
+      );
+      nerveMat.emissive.setRGB(g * 0.35, 0, 0);
+      pressureArrowsGroup.visible = g > 0.05;
+
+      // 7. 矯正鏡片
+      specGroup.visible = state.glasses;
+      if (state.glasses) {
+        rebuildSpectacleLens(state.sphere + m.rxAdd, state.astig);
+      }
+
+      // 8. 3D 雙子午線光線追蹤
+      buildOpticalRays(m);
+
+      // 9. 病人模擬視野
+      updatePatientVision(m);
+
+      // 10. UI 數值讀數與公式即時帶入
+      updateUIReadouts(m);
+
+      // 11. 單句即時解說
+      if (triggerSource) {
+        const tagMap = {
+          brightness: '調光變化',
+          distance: '物距調焦',
+          sphere: state.sphere < 0 ? '近視變化' : state.sphere > 0 ? '遠視變化' : '球面屈光',
+          astig: '散光變化',
+          age: '老花變化',
+          iop: '青光眼變化',
+          glasses: '鏡片矯正'
+        };
+        showSingleSentence(tagMap[triggerSource] || '即時變化', generateExplanation(triggerSource, m));
+      }
+    }
+
+    function updateUIReadouts(m) {
+      // 滑桿右側數值
+      const brightLabel = state.brightness <= 20 ? '暗室' : state.brightness >= 80 ? '強光' : '室內';
+      document.getElementById('val-brightness').textContent = `${state.brightness}%（${brightLabel}）`;
+
+      document.getElementById('val-distance').textContent = state.objDemand < 0.05
+        ? '遠方 ∞（0.00 D）'
+        : `${Math.round(100 / state.objDemand)} cm（${state.objDemand.toFixed(1)} D）`;
+
+      const sphSign = state.sphere > 0 ? '+' : '';
+      const sphTag = state.sphere < -0.1 ? '近視' : state.sphere > 0.1 ? '遠視' : '正視眼';
+      document.getElementById('val-sphere').textContent = `${sphSign}${state.sphere.toFixed(2)} D（${sphTag}）`;
+
+      document.getElementById('val-astig').textContent = state.astig > 0
+        ? `−${state.astig.toFixed(2)} D × 180°`
+        : '0.00 D（無散光）';
+
+      document.getElementById('val-age').textContent = `${state.age} 歲（調節力 ${m.aaMax.toFixed(1)} D）`;
+
+      const iopTag = state.iop <= 21 ? '正常' : state.iop <= 28 ? '偏高警戒' : '高眼壓危險';
+      document.getElementById('val-iop').textContent = `${state.iop} mmHg（${iopTag}）`;
+
+      // 處方顯示
+      const rxEl = document.getElementById('rx-readout');
+      if (state.glasses) {
+        const lensTypeParts = [];
+        if (state.sphere < 0) lensTypeParts.push('凹透鏡');
+        else if (state.sphere > 0) lensTypeParts.push('凸透鏡');
+        if (state.astig > 0) lensTypeParts.push('柱面鏡');
+        if (m.rxAdd > 0) lensTypeParts.push('老花凸透鏡附加');
+        const typeStr = lensTypeParts.length ? lensTypeParts.join(' ＋ ') : '平光鏡片（無度數）';
+        rxEl.textContent = `處方：S ${sphSign}${state.sphere.toFixed(2)} D ／ C ${state.astig > 0 ? '−' + state.astig.toFixed(2) : '0.00'} D ／ Add +${m.rxAdd.toFixed(2)} D（${typeStr}）`;
+      } else {
+        rxEl.textContent = '目前為裸眼狀態。開啟後將於角膜前 12 mm 處配置對應之凹透鏡、凸透鏡或柱面鏡片。';
+      }
+
+      // 4 格即時指標
+      document.getElementById('met-pupil').textContent = `${m.pupilDia.toFixed(1)} mm ／ ${m.areaRatio.toFixed(1)} 倍`;
+      document.getElementById('met-al').textContent = `${m.axialLength.toFixed(2)} mm`;
+      document.getElementById('met-lens').textContent = `${m.lensThickness.toFixed(2)} mm`;
+
+      const focusEl = document.getElementById('met-focus');
+      if (Math.abs(m.defocusMm) < 0.18 && m.sturmInterval < 0.3) {
+        focusEl.textContent = '0.00 mm（合焦）';
+        focusEl.style.color = '#34d399';
+      } else if (m.defocusMm < 0) {
+        focusEl.textContent = `前方 ${Math.abs(m.defocusMm).toFixed(2)} mm`;
+        focusEl.style.color = '#fbbf24';
+      } else {
+        focusEl.textContent = `後方 ${m.defocusMm.toFixed(2)} mm`;
+        focusEl.style.color = '#f87171';
+      }
+
+      // 公式頁籤即時帶入計算
+      document.getElementById('calc-pupil').textContent =
+        `目前計算：d = ${m.pupilDia.toFixed(2)} mm，A = ${m.pupilArea.toFixed(2)} mm²（為 2 mm 縮瞳基準之 ${m.areaRatio.toFixed(1)} 倍）`;
+      document.getElementById('calc-eye').textContent =
+        `目前全眼總屈光力（水平面）：+${m.totalPowerH.toFixed(2)} D（水晶體屈光力 +${m.pLensActual.toFixed(2)} D）`;
+      document.getElementById('calc-al').textContent =
+        `目前球面度數：${sphSign}${state.sphere.toFixed(2)} D → 眼軸長：${m.axialLength.toFixed(2)} mm（變化 ${(m.axialLength - 24.0) >= 0 ? '+' : ''}${(m.axialLength - 24.0).toFixed(2)} mm）`;
+      document.getElementById('calc-astig').textContent =
+        `目前等價球面 SE = ${m.sphericalEquivalent >= 0 ? '+' : ''}${m.sphericalEquivalent.toFixed(2)} D，史氏區間長度 = ${m.sturmInterval.toFixed(2)} mm`;
+      document.getElementById('calc-presby').textContent =
+        `目前年齡：${state.age} 歲 → 平均調節幅度：${m.aaMax.toFixed(2)} D，目前使用調節：${m.accommUsed.toFixed(2)} D`;
+      document.getElementById('calc-iop').textContent =
+        `目前眼壓：${state.iop} mmHg（${iopTag}），教學示意杯盤比 C/D：${m.cupDiscRatio.toFixed(2)}`;
+    }
+
+    // =========================================================================
+    // 8. 互動事件綁定（6 滑桿、預設案例、視角切換、頁籤）
+    // =========================================================================
+    const sliderBindings = [
+      { id: 'sl-brightness', card: 'card-brightness', key: 'brightness', parse: Number, source: 'brightness' },
+      { id: 'sl-distance',   card: 'card-distance',   key: 'objDemand',  parse: Number, source: 'distance' },
+      { id: 'sl-sphere',     card: 'card-sphere',     key: 'sphere',     parse: Number, source: 'sphere' },
+      { id: 'sl-astig',      card: 'card-astig',      key: 'astig',      parse: Number, source: 'astig' },
+      { id: 'sl-age',        card: 'card-age',        key: 'age',        parse: Number, source: 'age' },
+      { id: 'sl-iop',        card: 'card-iop',        key: 'iop',        parse: Number, source: 'iop' }
+    ];
+
+    function highlightSliderCard(cardId) {
+      document.querySelectorAll('.slider-card').forEach(c => c.classList.remove('active-slider'));
+      if (cardId) document.getElementById(cardId)?.classList.add('active-slider');
+    }
+
+    for (const b of sliderBindings) {
+      const el = document.getElementById(b.id);
+      el.addEventListener('input', () => {
+        state[b.key] = b.parse(el.value);
+        highlightSliderCard(b.card);
+        updateAll(b.source);
+      });
+    }
+
+    document.getElementById('chk-glasses').addEventListener('change', (e) => {
+      state.glasses = e.target.checked;
+      updateAll('glasses');
+    });
+
+    function syncInputsFromState() {
+      document.getElementById('sl-brightness').value = state.brightness;
+      document.getElementById('sl-distance').value = state.objDemand;
+      document.getElementById('sl-sphere').value = state.sphere;
+      document.getElementById('sl-astig').value = state.astig;
+      document.getElementById('sl-age').value = state.age;
+      document.getElementById('sl-iop').value = state.iop;
+      document.getElementById('chk-glasses').checked = state.glasses;
+    }
+
+    // 相機平滑過渡
+    let camAnim = null;
+    function moveCameraTo(pos, target) {
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...target),
+        t: 0
+      };
+    }
+
+    const presets = {
+      normal: {
+        vals: { brightness: 65, objDemand: 0, sphere: 0, astig: 0, age: 15, iop: 15, glasses: false },
+        cam: [[-4, 15, 56], [-2, 0, 0]],
+        tag: '標準正常眼',
+        msg: '正常正視眼眼軸 24.00 mm，平行光經角膜與水晶體兩次折射後，於視網膜黃斑部精準形成倒立實像。'
+      },
+      dark: {
+        vals: { brightness: 8, objDemand: 0, sphere: 0, astig: 0, age: 15, iop: 15, glasses: false },
+        cam: [[-34, 8, 22], [-9, 0, 0]],
+        tag: '暗室調光',
+        msg: '進入暗室後虹膜放鬆、瞳孔放大至約 7.5 mm 讓進光面積大增，視網膜改由高敏感度桿細胞主導暗視覺。'
+      },
+      myopia: {
+        vals: { brightness: 65, objDemand: 0, sphere: -5.5, astig: 0, age: 15, iop: 15, glasses: false },
+        cam: [[2, 10, 48], [1, 0, 0]],
+        tag: '中高度近視',
+        msg: '近視 −5.50 D 使眼軸拉長至 26.13 mm，遠方光線過早匯聚並落在視網膜前方，需配戴凹透鏡發散光線。'
+      },
+      hyperopia: {
+        vals: { brightness: 65, objDemand: 0, sphere: 3.75, astig: 0, age: 15, iop: 15, glasses: false },
+        cam: [[2, 10, 48], [1, 0, 0]],
+        tag: '遠視',
+        msg: '遠視 +3.75 D 使眼軸縮短至 22.59 mm，未調節時光線會聚不及、焦點落在視網膜後方，需配戴凸透鏡輔助會聚。'
+      },
+      astigmatism: {
+        vals: { brightness: 65, objDemand: 0, sphere: 0, astig: 3.25, age: 15, iop: 15, glasses: false },
+        cam: [[-2, 34, 34], [2, 0, 0]],
+        tag: '散光（雙焦線）',
+        msg: '角膜垂直曲率比水平更陡，導致青色垂直面光線提早聚焦、金色水平面光線較晚聚焦，在眼內形成兩條分離焦線。'
+      },
+      presbyopia: {
+        vals: { brightness: 65, objDemand: 3.0, sphere: 0, astig: 0, age: 58, iop: 15, glasses: false },
+        cam: [[-2, 12, 48], [-1, 0, 0]],
+        tag: '老花看近',
+        msg: '58 歲水晶體硬化使調節力僅剩 1.1 D，看 33 cm 近物時無法充分變厚，導致焦點退到視網膜後方。'
+      },
+      glaucoma: {
+        vals: { brightness: 65, objDemand: 0, sphere: 0, astig: 0, age: 50, iop: 38, glasses: false },
+        cam: [[24, 14, 36], [8, 0, -1]],
+        tag: '青光眼高眼壓',
+        msg: '眼壓升至 38 mmHg 使前房房水滯留並壓迫視神經盤凹陷，雖然焦點仍在視網膜上，周邊視野卻已黑影縮減。'
+      },
+      combo: {
+        vals: { brightness: 55, objDemand: 2.5, sphere: -3.5, astig: 2.0, age: 54, iop: 16, glasses: false },
+        cam: [[-4, 24, 46], [0, 0, 0]],
+        tag: '複合症狀範例',
+        msg: '同時疊加近視 −3.50 D、散光 −2.00 D 與 54 歲老花看近：近視抵銷部分老花看近需求，但散光仍造成雙焦線重影。'
+      }
+    };
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        Object.assign(state, p.vals);
+        syncInputsFromState();
+        highlightSliderCard(null);
+        updateAll(null);
+        showSingleSentence(p.tag, p.msg);
+        moveCameraTo(p.cam[0], p.cam[1]);
+      });
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      document.querySelector('[data-preset="normal"]').click();
+    });
+
+    document.getElementById('btn-labels').addEventListener('click', (e) => {
+      state.showLabels = !state.showLabels;
+      e.target.textContent = `構造標籤：${state.showLabels ? '開' : '關'}`;
+      e.target.classList.toggle('active', state.showLabels);
+    });
+
+    document.getElementById('btn-view-side').addEventListener('click', () => moveCameraTo([-2, 6, 54], [-1, 0, 0]));
+    document.getElementById('btn-view-top').addEventListener('click', () => moveCameraTo([-1, 52, 8], [0, 0, 0]));
+    document.getElementById('btn-view-front').addEventListener('click', () => moveCameraTo([-42, 4, 12], [-9, 0, 0]));
+    document.getElementById('btn-view-nerve').addEventListener('click', () => moveCameraTo([28, 12, 30], [10, 0, -2]));
+
+    // 右側頁籤切換
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // 左下角眼科驗光視標切換（紅屋熱氣球 ／ C 與 E 視力表 ／ 散光鐘面＋紅綠雙色）
+    document.querySelectorAll('.chart-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chart-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.chartMode = btn.dataset.chart;
+        renderActiveOptometryChart();
+        updatePatientVision(currentMetrics);
+      });
+    });
+
+    // =========================================================================
+    // 9. 主動畫迴圈（房水流動、平滑視角轉場、標籤即時投影）
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animateAqueous(dt) {
+      const g = currentMetrics.glaucomaSeverity;
+      // 眼壓越高，房水流速越慢且聚集滯留於前房角
+      const flowSpeed = THREE.MathUtils.lerp(0.32, 0.04, g);
+      const posArr = aqGeo.attributes.position.array;
+
+      for (let i = 0; i < AQ_COUNT; i++) {
+        aqPhases[i] = (aqPhases[i] + dt * flowSpeed) % 1.0;
+        const p = aqPhases[i];
+        const ang = aqAngles[i];
+        let x, r;
+
+        if (p < 0.35) {
+          // 睫狀體分泌 -> 繞過虹膜經瞳孔流出
+          const t = p / 0.35;
+          x = THREE.MathUtils.lerp(OPTICS.xLens - 0.3, OPTICS.xIris - 0.6, t);
+          r = THREE.MathUtils.lerp(5.2, currentMetrics.pupilRad * 0.78, t);
+        } else {
+          // 經前房流向前房角排出（高眼壓時滯留於前房角附近）
+          const t = (p - 0.35) / 0.65;
+          const stall = g * 0.28;
+          const tEff = Math.min(1, t + stall);
+          x = THREE.MathUtils.lerp(OPTICS.xIris - 0.6, -10.8, Math.sin(tEff * Math.PI * 0.75)) + (tEff > 0.6 ? (tEff - 0.6) * 3.8 : 0);
+          r = THREE.MathUtils.lerp(currentMetrics.pupilRad * 0.8, 5.75, tEff);
+        }
+
+        posArr[i * 3] = x;
+        posArr[i * 3 + 1] = Math.sin(ang) * r;
+        posArr[i * 3 + 2] = -Math.cos(ang) * r;
+      }
+      aqGeo.attributes.position.needsUpdate = true;
+
+      aqMat.color.setRGB(
+        THREE.MathUtils.lerp(0.38, 0.98, g),
+        THREE.MathUtils.lerp(0.65, 0.45, g),
+        THREE.MathUtils.lerp(0.98, 0.35, g)
+      );
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+
+      if (camAnim) {
+        camAnim.t = Math.min(1, camAnim.t + dt * 2.2);
+        const ease = 1 - Math.pow(1 - camAnim.t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (camAnim.t >= 1) camAnim = null;
+      }
+
+      controls.update();
+      animateAqueous(dt);
+      updateLabels(currentMetrics.xRetina);
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // 初始化場景
+    updateAll(null);
+    animate();
+  </script>
+
+  <script>
+    // 若 Three.js 模組 5 秒內未成功初始化（例如完全離線），顯示清楚提示
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const container = document.getElementById('canvas-container');
+        if (!container || container.children.length === 0) {
+          document.getElementById('fallback-overlay').style.display = 'flex';
+        }
+      }, 5000);
+    });
+  </script>
+</body>
+</html>
