@@ -2,22 +2,22 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>視網膜調光與眼球光學 3D 互動模型（國中自然與視光教學）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>視網膜調光與眼球光學 3D 互動模型</title>
   <style>
     :root {
-      --bg-deep: #070c18;
-      --bg-panel: rgba(13, 21, 38, 0.86);
-      --bg-card: rgba(21, 33, 58, 0.9);
-      --border-soft: rgba(148, 163, 184, 0.22);
-      --border-strong: rgba(56, 189, 248, 0.45);
-      --text-main: #f1f5f9;
-      --text-sub: #94a3b8;
-      --accent-cyan: #38bdf8;
-      --accent-gold: #fbbf24;
-      --accent-green: #34d399;
-      --accent-red: #f87171;
-      --accent-purple: #a78bfa;
+      --bg-deep: #e6e1d8;
+      --bg-panel: rgba(255, 255, 255, 0.88);
+      --bg-card: rgba(248, 246, 242, 0.94);
+      --border-soft: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(2, 132, 199, 0.42);
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --accent-cyan: #0284c7;
+      --accent-gold: #c2410c;
+      --accent-green: #059669;
+      --accent-red: #dc2626;
+      --accent-purple: #7c3aed;
       --radius-lg: 14px;
       --radius-md: 10px;
       --radius-sm: 6px;
@@ -34,7 +34,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 42% 48%, #101b33 0%, #070c18 72%, #03060d 100%);
+      background: radial-gradient(circle at 46% 46%, #f8f6f1 0%, #eae5dc 58%, #d6cfc2 100%);
       color: var(--text-main);
       font-family: var(--font-sans);
       user-select: none;
@@ -44,6 +44,7 @@
       position: fixed;
       inset: 0;
       z-index: 1;
+      touch-action: none;
     }
 
     /* 3D 標籤覆蓋層 */
@@ -58,32 +59,35 @@
     .label-3d {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(7, 12, 24, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.4);
-      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      color: #0f172a;
       font-size: 12px;
-      font-weight: 600;
-      padding: 3px 8px;
+      font-weight: 700;
+      padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(6px);
       transition: opacity 0.15s ease;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
     }
 
     .label-3d.accent-gold {
-      border-color: rgba(251, 191, 36, 0.75);
-      color: #fde68a;
+      border-color: rgba(217, 119, 6, 0.55);
+      color: #9a3412;
+      background: rgba(255, 251, 235, 0.92);
     }
 
     .label-3d.accent-cyan {
-      border-color: rgba(56, 189, 248, 0.75);
-      color: #bae6fd;
+      border-color: rgba(2, 132, 199, 0.55);
+      color: #075985;
+      background: rgba(240, 249, 255, 0.92);
     }
 
     .label-3d.accent-red {
-      border-color: rgba(248, 113, 113, 0.85);
-      color: #fecaca;
+      border-color: rgba(220, 38, 38, 0.52);
+      color: #991b1b;
+      background: rgba(254, 242, 242, 0.92);
     }
 
     /* 頂部標題與快速範例列 */
@@ -97,6 +101,11 @@
       flex-direction: column;
       gap: 10px;
       pointer-events: none;
+      transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-bar.panel-collapsed {
+      right: 14px;
     }
 
     .header-row {
@@ -116,7 +125,7 @@
       font-size: 17px;
       font-weight: 700;
       letter-spacing: 0.4px;
-      color: #f8fafc;
+      color: #0f172a;
     }
 
     .title-block p {
@@ -128,70 +137,70 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .btn {
       appearance: none;
-      border: 1px solid var(--border-soft);
-      background: rgba(30, 41, 59, 0.78);
-      color: var(--text-main);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.85);
+      color: #1e293b;
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: var(--radius-sm);
       cursor: pointer;
       transition: all 0.18s ease;
     }
 
     .btn:hover {
-      background: rgba(51, 65, 85, 0.92);
-      border-color: rgba(148, 163, 184, 0.55);
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.32);
     }
 
     .btn.active {
-      background: rgba(14, 116, 144, 0.55);
+      background: rgba(2, 132, 199, 0.14);
       border-color: var(--accent-cyan);
-      color: #e0f2fe;
+      color: #0369a1;
     }
 
     .btn.primary {
       background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: #38bdf8;
+      border-color: #0284c7;
       color: #ffffff;
     }
 
     .btn.primary:hover {
-      filter: brightness(1.1);
+      filter: brightness(1.08);
     }
 
     /* 單句即時變化說明條 */
     .live-explanation {
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(14, 42, 71, 0.9));
-      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid rgba(2, 132, 199, 0.28);
       border-left: 4px solid var(--accent-cyan);
       border-radius: var(--radius-md);
-      padding: 11px 16px;
+      padding: 10px 15px;
       backdrop-filter: blur(12px);
       pointer-events: auto;
       display: flex;
       align-items: baseline;
       gap: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
       transition: border-color 0.2s ease, transform 0.15s ease;
     }
 
     .live-explanation.flash {
-      border-left-color: var(--accent-gold);
-      border-color: rgba(251, 191, 36, 0.65);
+      border-left-color: #d97706;
+      border-color: rgba(217, 119, 6, 0.55);
     }
 
     .live-tag {
       font-size: 11px;
       font-weight: 700;
-      color: #0f172a;
+      color: #ffffff;
       background: var(--accent-cyan);
       padding: 2px 8px;
       border-radius: 4px;
@@ -200,14 +209,14 @@
     }
 
     .live-explanation.flash .live-tag {
-      background: var(--accent-gold);
+      background: #d97706;
     }
 
     #explanation-text {
       font-size: 14px;
       font-weight: 600;
       line-height: 1.5;
-      color: #f8fafc;
+      color: #0f172a;
     }
 
     /* 預設情境列與視角列 */
@@ -221,6 +230,7 @@
 
     .preset-strip .strip-label {
       font-size: 11px;
+      font-weight: 700;
       color: var(--text-sub);
       margin-right: 2px;
     }
@@ -239,11 +249,11 @@
 
     .vision-card {
       background: var(--bg-panel);
-      border: 1px solid var(--border-strong);
+      border: 1px solid rgba(15, 23, 42, 0.14);
       border-radius: var(--radius-lg);
       padding: 10px 12px 11px;
       backdrop-filter: blur(12px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
     }
 
     .vision-header {
@@ -257,7 +267,37 @@
     .vision-header h2 {
       font-size: 13px;
       font-weight: 700;
-      color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .vision-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vision-close-btn {
+      appearance: none;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      background: rgba(241, 245, 249, 0.92);
+      color: #475569;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .vision-close-btn:hover {
+      color: #991b1b;
+      border-color: rgba(220, 38, 38, 0.45);
+      background: #fee2e2;
+    }
+
+    .vision-card.is-hidden {
+      display: none;
     }
 
     .vision-badge {
@@ -293,7 +333,7 @@
     .chart-tab-btn {
       appearance: none;
       border: 1px solid var(--border-soft);
-      background: rgba(30, 41, 59, 0.72);
+      background: rgba(241, 245, 249, 0.88);
       color: var(--text-sub);
       font-family: var(--font-sans);
       font-size: 11px;
@@ -305,14 +345,14 @@
     }
 
     .chart-tab-btn:hover {
-      color: #f1f5f9;
-      border-color: rgba(148, 163, 184, 0.5);
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.3);
     }
 
     .chart-tab-btn.active {
-      background: rgba(14, 116, 144, 0.55);
+      background: rgba(2, 132, 199, 0.14);
       border-color: var(--accent-cyan);
-      color: #e0f2fe;
+      color: #0369a1;
     }
 
     .vision-viewport {
@@ -373,7 +413,8 @@
       gap: 8px;
       margin-top: 7px;
       font-size: 11px;
-      color: #cbd5e1;
+      font-weight: 600;
+      color: #334155;
       font-variant-numeric: tabular-nums;
     }
 
@@ -381,7 +422,7 @@
       flex: 1;
       height: 6px;
       border-radius: 999px;
-      background: rgba(51, 65, 85, 0.85);
+      background: rgba(203, 213, 225, 0.85);
       overflow: hidden;
     }
 
@@ -389,7 +430,7 @@
       height: 100%;
       width: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #f87171, #fbbf24, #34d399);
+      background: linear-gradient(90deg, #dc2626, #d97706, #059669);
       transition: width 0.12s ease;
     }
 
@@ -410,7 +451,8 @@
       grid-template-columns: 1fr 1fr;
       gap: 5px 8px;
       font-size: 11px;
-      color: #cbd5e1;
+      color: #334155;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
 
     .legend-item {
@@ -426,7 +468,7 @@
       flex-shrink: 0;
     }
 
-    /* 右側控制面板（6 條獨立滑桿 + 矯正鏡片 + 即時數值） */
+    /* 右側控制面板（6 條獨立滑桿 + 矯正鏡片 + 即時數值，支援完全收合至右側） */
     .control-panel {
       position: fixed;
       top: 14px;
@@ -435,20 +477,68 @@
       width: 342px;
       z-index: 20;
       background: var(--bg-panel);
-      border: 1px solid var(--border-soft);
+      border: 1px solid rgba(15, 23, 42, 0.14);
       border-radius: var(--radius-lg);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .control-panel.is-collapsed {
+      transform: translateX(calc(100% + 24px));
+    }
+
+    .panel-collapse-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: rgba(241, 245, 249, 0.9);
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .panel-reopen-tab {
+      position: fixed;
+      top: 50%;
+      right: 0;
+      transform: translate(110%, -50%);
+      z-index: 22;
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-right: none;
+      background: linear-gradient(180deg, #0284c7, #0369a1);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 14px 9px;
+      border-radius: 10px 0 0 10px;
+      writing-mode: vertical-rl;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: -6px 6px 20px rgba(15, 23, 42, 0.2);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+    }
+
+    .panel-reopen-tab.visible {
+      transform: translate(0, -50%);
+    }
+
+    .panel-reopen-tab:hover {
+      filter: brightness(1.08);
     }
 
     .panel-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       border-bottom: 1px solid var(--border-soft);
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(248, 250, 252, 0.85);
     }
 
     .tab-btn {
@@ -466,9 +556,9 @@
     }
 
     .tab-btn.active {
-      color: #f8fafc;
+      color: #0f172a;
       border-bottom-color: var(--accent-cyan);
-      background: rgba(56, 189, 248, 0.08);
+      background: rgba(2, 132, 199, 0.08);
     }
 
     .panel-body {
@@ -532,7 +622,7 @@
     .slider-label {
       font-size: 13px;
       font-weight: 700;
-      color: #f1f5f9;
+      color: #0f172a;
     }
 
     .slider-val {
@@ -545,7 +635,7 @@
 
     input[type="range"] {
       width: 100%;
-      accent-color: #38bdf8;
+      accent-color: #0284c7;
       cursor: pointer;
       height: 5px;
     }
@@ -560,8 +650,8 @@
 
     /* 矯正鏡片開關與處方盒 */
     .lens-toggle-card {
-      background: rgba(14, 116, 144, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(224, 242, 254, 0.78);
+      border: 1px solid rgba(2, 132, 199, 0.35);
       border-radius: var(--radius-md);
       padding: 10px 12px;
       margin-top: 10px;
@@ -577,7 +667,7 @@
     .toggle-title {
       font-size: 13px;
       font-weight: 700;
-      color: #e0f2fe;
+      color: #075985;
     }
 
     .switch {
@@ -598,7 +688,7 @@
       position: absolute;
       inset: 0;
       cursor: pointer;
-      background: #334155;
+      background: #94a3b8;
       border-radius: 999px;
       transition: 0.2s;
     }
@@ -616,7 +706,7 @@
     }
 
     .switch input:checked + .switch-slider {
-      background: #0ea5e9;
+      background: #0284c7;
     }
 
     .switch input:checked + .switch-slider:before {
@@ -626,9 +716,9 @@
     .rx-readout {
       margin-top: 8px;
       padding-top: 7px;
-      border-top: 1px dashed rgba(148, 163, 184, 0.3);
+      border-top: 1px dashed rgba(2, 132, 199, 0.3);
       font-size: 11px;
-      color: #bae6fd;
+      color: #0c4a6e;
       line-height: 1.5;
       font-variant-numeric: tabular-nums;
     }
@@ -642,7 +732,7 @@
     }
 
     .metric-box {
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(241, 245, 249, 0.85);
       border: 1px solid var(--border-soft);
       border-radius: var(--radius-sm);
       padding: 7px 9px;
@@ -656,7 +746,7 @@
     .metric-value {
       font-size: 13px;
       font-weight: 700;
-      color: #f8fafc;
+      color: #0f172a;
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
@@ -670,24 +760,25 @@
       margin-bottom: 10px;
       font-size: 12px;
       line-height: 1.55;
-      color: #cbd5e1;
+      color: #334155;
     }
 
     .formula-block h3 {
       font-size: 13px;
-      color: #f8fafc;
+      color: #0f172a;
       margin-bottom: 5px;
     }
 
     .math-line {
-      background: rgba(2, 6, 23, 0.7);
-      border: 1px solid rgba(56, 189, 248, 0.22);
+      background: #fffbeb;
+      border: 1px solid rgba(217, 119, 6, 0.32);
       border-radius: 6px;
       padding: 6px 9px;
       margin: 6px 0;
       font-family: "Cambria Math", "Times New Roman", serif;
       font-size: 13px;
-      color: #fde68a;
+      font-weight: 700;
+      color: #9a3412;
     }
 
     .source-line {
@@ -698,9 +789,9 @@
 
     .unconfirmed-tag {
       display: inline-block;
-      background: rgba(248, 113, 113, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid rgba(220, 38, 38, 0.35);
       border-radius: 4px;
       padding: 0 5px;
       font-size: 10px;
@@ -710,7 +801,8 @@
 
     .live-calc {
       font-size: 11px;
-      color: #7dd3fc;
+      font-weight: 600;
+      color: #0369a1;
       margin-top: 4px;
       font-variant-numeric: tabular-nums;
     }
@@ -720,7 +812,7 @@
       position: fixed;
       inset: 0;
       z-index: 99;
-      background: rgba(7, 12, 24, 0.94);
+      background: rgba(15, 23, 42, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
@@ -729,8 +821,9 @@
 
     .fallback-box {
       max-width: 480px;
-      background: #111c33;
-      border: 1px solid #f87171;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #dc2626;
       border-radius: 14px;
       padding: 20px 24px;
       line-height: 1.65;
@@ -738,37 +831,499 @@
     }
 
     .fallback-box h2 {
-      color: #fca5a5;
+      color: #b91c1c;
       margin-bottom: 10px;
       font-size: 17px;
     }
 
-    /* 視角提示浮標 */
-    .hint-pill {
+    /* 眼球畫面移動、縮放與標籤快捷浮動條（讓使用者隨時平移眼球至最佳調焦觀察位置） */
+    .viewport-move-pad {
       position: fixed;
-      bottom: 14px;
       left: 50%;
+      bottom: 14px;
       transform: translateX(-50%);
-      z-index: 12;
-      background: rgba(13, 21, 38, 0.78);
-      border: 1px solid var(--border-soft);
+      z-index: 16;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid rgba(15, 23, 42, 0.16);
       border-radius: 999px;
-      padding: 5px 14px;
-      font-size: 11px;
-      color: var(--text-sub);
-      pointer-events: none;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
     }
 
-    @media (max-width: 1080px) {
-      .top-bar {
-        right: 340px;
+    .move-btn {
+      appearance: none;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: #f8fafc;
+      color: #1e293b;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .move-btn:hover {
+      background: #ffffff;
+      border-color: rgba(2, 132, 199, 0.55);
+      color: #0369a1;
+    }
+
+    .move-btn.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .move-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(15, 23, 42, 0.14);
+      margin: 0 1px;
+    }
+
+    #canvas-container.pan-mode {
+      cursor: grab;
+    }
+
+    #canvas-container.pan-mode:active {
+      cursor: grabbing;
+    }
+
+    /* 視角提示浮標 */
+    .hint-pill {
+      display: none;
+    }
+
+    /* 行動端與平板階層選單按鈕（桌面端隱藏） */
+    .compact-only {
+      display: none;
+    }
+
+    /* 底部精簡操作列（平板與手機顯示） */
+    .compact-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 26;
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.94);
+      border-top: 1px solid var(--border-soft);
+      backdrop-filter: blur(14px);
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: #f1f5f9;
+      color: #1e293b;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 40px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .dock-btn.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    /* 階層式功能與範例抽屜選單（平板與手機專用） */
+    .compact-menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 34;
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(3px);
+      display: none;
+    }
+
+    .compact-menu-backdrop.open {
+      display: block;
+    }
+
+    .compact-menu-sheet {
+      position: fixed;
+      top: 56px;
+      right: 12px;
+      left: 12px;
+      max-width: 440px;
+      max-height: calc(100vh - 130px);
+      margin-left: auto;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+      overflow-y: auto;
+      padding: 12px 14px 14px;
+      display: none;
+    }
+
+    .compact-menu-sheet.open {
+      display: block;
+    }
+
+    .menu-sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .menu-tier {
+      margin-bottom: 12px;
+    }
+
+    .menu-tier:last-child {
+      margin-bottom: 0;
+    }
+
+    .menu-tier-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .menu-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .menu-btn-grid .btn {
+      text-align: center;
+      padding: 8px 6px;
+      font-size: 12px;
+    }
+
+    .menu-legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 8px;
+      font-size: 11px;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    /* 驗光卡內部容器（桌面端縱向、手機端切換橫向精簡） */
+    .vision-content-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vision-meta-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =====================================================================
+       響應式斷點 1：平板模式（768px ~ 1099px）
+       收合頂部多排按鈕至階層選單、右側參數預設收合、左下驗光卡精簡不擋眼球
+       ===================================================================== */
+    @media (max-width: 1099px) {
+      .desktop-only {
+        display: none !important;
       }
+
+      .compact-only {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .compact-dock {
+        display: grid;
+      }
+
+      .hint-pill {
+        display: none;
+      }
+
+      /* 平板與手機端：將移動快捷條精簡置於頂部解說下方左側或隱藏多餘方向鍵，保留「拖曳移動」與「調焦全景」 */
+      .viewport-move-pad {
+        bottom: auto;
+        top: auto;
+        left: 10px;
+        right: auto;
+        transform: none;
+        bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+        padding: 4px 6px;
+        gap: 4px;
+      }
+
+      .viewport-move-pad.above-vision {
+        bottom: calc(198px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .move-btn.nudge-only {
+        display: none;
+      }
+
+      .top-bar {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        gap: 7px;
+      }
+
+      .header-row {
+        padding: 8px 12px;
+      }
+
+      .title-block h1 {
+        font-size: 15px;
+      }
+
+      .title-block p {
+        display: none;
+      }
+
+      .live-explanation {
+        padding: 8px 12px;
+      }
+
+      #explanation-text {
+        font-size: 13px;
+      }
+
+      .bottom-left-dock {
+        left: 10px;
+        bottom: 62px;
+        width: 268px;
+      }
+
+      .bottom-left-dock .legend-card {
+        display: none;
+      }
+
+      .vision-viewport {
+        height: 136px;
+      }
+
       .control-panel {
+        top: 10px;
+        right: 10px;
+        bottom: 62px;
         width: 316px;
       }
+
+      .panel-reopen-tab {
+        display: none;
+      }
+    }
+
+    /* =====================================================================
+       響應式斷點 2：手機模式（< 768px 或極矮橫屏 <= 500px）
+       右側參數改為底部半高抽屜、驗光卡轉橫向精簡條、3D 眼球完整顯示於上方淨空區
+       ===================================================================== */
+    @media (max-width: 767px), (max-height: 520px) {
+      .top-bar {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        gap: 6px;
+      }
+
+      .header-row {
+        padding: 6px 10px;
+        border-radius: 10px;
+      }
+
+      .title-block h1 {
+        font-size: 14px;
+      }
+
+      .live-explanation {
+        padding: 6px 10px;
+        gap: 7px;
+        border-radius: 8px;
+      }
+
+      .live-tag {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+
+      #explanation-text {
+        font-size: 11.5px;
+        line-height: 1.4;
+      }
+
+      .label-3d {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+
+      /* 手機端驗光模擬：精簡橫向卡片，停靠底部導覽列正上方，絕不蓋住眼球 */
       .bottom-left-dock {
-        width: 244px;
+        left: 8px;
+        right: 8px;
+        bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+      }
+
+      .vision-card {
+        padding: 8px 10px;
+        border-radius: 12px;
+      }
+
+      .vision-header {
+        margin-bottom: 6px;
+      }
+
+      .vision-header h2 {
+        font-size: 12px;
+      }
+
+      .vision-content-wrap {
+        flex-direction: row;
+        gap: 9px;
+        align-items: stretch;
+      }
+
+      .vision-viewport {
+        width: 48%;
+        flex-shrink: 0;
+        height: 98px;
+        border-radius: 8px;
+      }
+
+      .vision-meta-col {
+        flex: 1;
+        justify-content: space-between;
+        min-width: 0;
+      }
+
+      .chart-tabs {
+        grid-template-columns: 1fr;
+        gap: 4px;
+        margin-bottom: 5px;
+      }
+
+      .chart-tab-btn {
+        font-size: 10px;
+        padding: 3px 4px;
+      }
+
+      .clarity-row {
+        margin-top: 2px;
+        font-size: 10px;
+      }
+
+      .vision-caption {
+        display: none;
+      }
+
+      /* 手機端控制面板轉為底部半高抽屜（上方保留 50%+ 淨空讓眼球即時可見） */
+      .control-panel {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+        width: 100%;
+        height: 44vh;
+        max-height: 360px;
+        min-height: 210px;
+        border-radius: 16px 16px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        transform: translateY(0);
+      }
+
+      .control-panel.is-collapsed {
+        transform: translateY(calc(100% + 70px));
+      }
+
+      .panel-body {
+        padding: 8px 12px 14px;
+      }
+
+      .slider-card {
+        padding: 7px 10px;
+        margin-bottom: 6px;
+      }
+
+      .slider-label {
+        font-size: 12px;
+      }
+
+      .slider-val {
+        font-size: 11px;
+      }
+
+      .compact-menu-sheet {
+        top: 52px;
+        left: 8px;
+        right: 8px;
+        max-width: none;
+        max-height: calc(100vh - 122px);
+      }
+    }
+
+    /* =====================================================================
+       響應式斷點 3：手機橫向（寬度 >= 560px 且高度 <= 520px）
+       改採左右側邊停靠而非上下堆疊，避免短高橫屏擠壓中央眼球高度
+       ===================================================================== */
+    @media (min-width: 560px) and (max-height: 520px) {
+      .bottom-left-dock {
+        left: 8px;
+        right: auto;
+        width: 246px;
+        bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .vision-content-wrap {
+        flex-direction: row;
+        gap: 6px;
+      }
+
+      .vision-viewport {
+        width: 118px;
+        height: 76px;
+      }
+
+      .control-panel {
+        top: 8px;
+        left: auto;
+        right: 8px;
+        bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+        width: 292px;
+        height: auto;
+        max-height: none;
+        min-height: 0;
+        border-radius: 12px;
+        border: 1px solid var(--border-soft);
+        transform: translateX(0);
+      }
+
+      .control-panel.is-collapsed {
+        transform: translateX(calc(100% + 24px));
       }
     }
   </style>
@@ -800,19 +1355,25 @@
   </div>
 
   <!-- 頂部標題、視角與單句動態解說 -->
-  <div class="top-bar">
+  <div class="top-bar" id="top-bar">
     <div class="header-row">
       <div class="title-block">
         <h1>視網膜調光與眼球光學 3D 互動模型</h1>
         <p>國中自然光學銜接視光學：左鍵旋轉視角、滾輪放大縮小、右鍵平移觀察雙子午線折射與眼內機構</p>
       </div>
       <div class="header-actions">
-        <button class="btn active" id="btn-labels">構造標籤：開</button>
-        <button class="btn" id="btn-view-side">側面剖面</button>
-        <button class="btn" id="btn-view-top">俯視（看散光）</button>
-        <button class="btn" id="btn-view-front">正面（看瞳孔）</button>
-        <button class="btn" id="btn-view-nerve">後側（看視神經）</button>
-        <button class="btn primary" id="btn-reset">重設正常眼</button>
+        <button class="btn active desktop-only" id="btn-toggle-cutaway">外觀：剖面解剖</button>
+        <button class="btn active desktop-only" id="btn-toggle-vision">驗光模擬：開</button>
+        <button class="btn desktop-only" id="btn-toggle-obj-img">物體與網膜成像：關</button>
+        <button class="btn active desktop-only" id="btn-toggle-ciliary">睫狀肌圖層：開</button>
+        <button class="btn active desktop-only" id="btn-labels">眼球標籤：開</button>
+        <button class="btn active desktop-only" id="btn-toggle-panel">參數控制：開</button>
+        <button class="btn desktop-only" id="btn-view-side">側面剖面</button>
+        <button class="btn desktop-only" id="btn-view-top">俯視（看散光）</button>
+        <button class="btn desktop-only" id="btn-view-front">正面（看瞳孔）</button>
+        <button class="btn desktop-only" id="btn-view-nerve">後側（看視神經）</button>
+        <button class="btn primary desktop-only" id="btn-reset">重設正常眼</button>
+        <button class="btn primary compact-only" id="btn-compact-menu">選單與視角 ▾</button>
       </div>
     </div>
 
@@ -821,7 +1382,7 @@
       <div id="explanation-text">目前為標準正視眼，平行光經角膜與水晶體兩次折射後，在視網膜黃斑部形成清晰的倒立縮小實像。</div>
     </div>
 
-    <div class="preset-strip">
+    <div class="preset-strip desktop-only">
       <span class="strip-label">快速範例：</span>
       <button class="btn" data-preset="normal">標準正常眼</button>
       <button class="btn" data-preset="dark">暗室調光</button>
@@ -834,49 +1395,142 @@
     </div>
   </div>
 
-  <!-- 左下角：眼科驗光視標模擬（紅屋熱氣球／C與E視力表／散光鐘面與紅綠雙色）與圖例 -->
+  <!-- 左下角：眼科驗光視標模擬（桌面縱向／手機橫向精簡）與圖例 -->
   <div class="bottom-left-dock">
-    <div class="vision-card">
+    <div class="vision-card" id="vision-card">
       <div class="vision-header">
         <h2>眼科驗光視標模擬</h2>
-        <span class="vision-badge" id="vision-status-badge">清晰對焦</span>
-      </div>
-      <div class="chart-tabs">
-        <button class="chart-tab-btn active" data-chart="balloon">紅屋熱氣球</button>
-        <button class="chart-tab-btn" data-chart="snellen">C ／ E 視力表</button>
-        <button class="chart-tab-btn" data-chart="astig">散光＋紅綠</button>
-      </div>
-      <div class="vision-viewport">
-        <canvas id="vision-canvas" width="600" height="352"></canvas>
-        <div class="duochrome-layer" id="duochrome-layer">
-          <div class="duochrome-half"><canvas id="duo-red-canvas" width="264" height="176"></canvas></div>
-          <div class="duochrome-half"><canvas id="duo-green-canvas" width="264" height="176"></canvas></div>
+        <div class="vision-header-right">
+          <span class="vision-badge" id="vision-status-badge">清晰對焦</span>
+          <button class="vision-close-btn" id="btn-close-vision" title="關閉驗光模擬視窗">關閉</button>
         </div>
-        <div id="glaucoma-vignette"></div>
       </div>
-      <div class="clarity-row">
-        <span id="clarity-label">成像清晰度 100%</span>
-        <div class="clarity-bar-track"><div class="clarity-bar-fill" id="clarity-bar"></div></div>
-      </div>
-      <div class="vision-caption" id="vision-caption">
-        大腦將視網膜倒立實像校正為正立影像；目前焦點精準落於視網膜，驗光圖案銳利清晰。
+      <div class="vision-content-wrap">
+        <div class="vision-viewport">
+          <canvas id="vision-canvas" width="600" height="352"></canvas>
+          <div class="duochrome-layer" id="duochrome-layer">
+            <div class="duochrome-half"><canvas id="duo-red-canvas" width="264" height="176"></canvas></div>
+            <div class="duochrome-half"><canvas id="duo-green-canvas" width="264" height="176"></canvas></div>
+          </div>
+          <div id="glaucoma-vignette"></div>
+        </div>
+        <div class="vision-meta-col">
+          <div class="chart-tabs" style="margin-top:6px;">
+            <button class="chart-tab-btn active" data-chart="balloon">紅屋熱氣球</button>
+            <button class="chart-tab-btn" data-chart="snellen">C ／ E 視力表</button>
+            <button class="chart-tab-btn" data-chart="astig">散光＋紅綠</button>
+          </div>
+          <div class="clarity-row">
+            <span id="clarity-label">成像清晰度 100%</span>
+            <div class="clarity-bar-track"><div class="clarity-bar-fill" id="clarity-bar"></div></div>
+          </div>
+          <div class="vision-caption" id="vision-caption">
+            大腦將視網膜倒立實像校正為正立影像；目前焦點精準落於視網膜，驗光圖案銳利清晰。
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="legend-card">
       <div class="legend-item"><span class="legend-dot" style="background:#fbbf24;"></span>水平面光束（0°）</div>
       <div class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>垂直面光束（90°）</div>
-      <div class="legend-item"><span class="legend-dot" style="background:#f97316;"></span>物體頂端成像線</div>
-      <div class="legend-item"><span class="legend-dot" style="background:#34d399;"></span>物體底端成像線</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#e11d48;"></span>睫狀肌與懸韌帶</div>
       <div class="legend-item"><span class="legend-dot" style="background:#60a5fa;"></span>前房房水循環</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#f97316;"></span>物體頂端成像線</div>
       <div class="legend-item"><span class="legend-dot" style="background:#f87171;"></span>視神經受壓警示</div>
     </div>
   </div>
 
-  <div class="hint-pill">滑鼠左鍵：旋轉 3D 模型 ｜ 滾輪：放大縮小 ｜ 右鍵：平移 ｜ 可同時疊加 6 項滑桿觀察複合效應</div>
+  <!-- 眼球畫面移動、縮放、調焦全景與模式切換快捷浮動列 -->
+  <div class="viewport-move-pad" id="viewport-move-pad">
+    <button class="move-btn active" id="btn-mode-rotate" title="左鍵／單指拖曳旋轉 3D 眼球">旋轉</button>
+    <button class="move-btn" id="btn-mode-pan" title="左鍵／單指直接拖曳移動眼球畫面">移動眼球</button>
+    <span class="move-sep nudge-only"></span>
+    <button class="move-btn nudge-only" id="btn-pan-left" title="向左移動眼球（或按鍵盤左鍵）">←</button>
+    <button class="move-btn nudge-only" id="btn-pan-up" title="向上移動眼球（或按鍵盤上鍵）">↑</button>
+    <button class="move-btn nudge-only" id="btn-pan-down" title="向下移動眼球（或按鍵盤下鍵）">↓</button>
+    <button class="move-btn nudge-only" id="btn-pan-right" title="向右移動眼球（或按鍵盤右鍵）">→</button>
+    <span class="move-sep"></span>
+    <button class="move-btn" id="btn-zoom-in" title="放大眼球">＋</button>
+    <button class="move-btn" id="btn-zoom-out" title="縮小眼球">－</button>
+    <button class="move-btn" id="btn-focus-pan" title="移至適合觀賞整個調焦光路的位置">調焦全景</button>
+    <button class="move-btn" id="btn-recenter" title="將眼球重設置中">置中</button>
+  </div>
+
+  <div class="hint-pill">滑鼠左鍵：旋轉 3D 模型 ｜ 滾輪：放大縮小 ｜ 右鍵：平移</div>
+
+  <!-- 右側面板收合後的懸浮展開拉把（桌面端專用） -->
+  <button class="panel-reopen-tab" id="btn-open-panel" title="展開右側互動參數控制面板">展開參數控制</button>
+
+  <!-- 平板與手機端：階層式功能、視角與範例抽屜選單 -->
+  <div class="compact-menu-backdrop" id="compact-menu-backdrop"></div>
+  <div class="compact-menu-sheet" id="compact-menu-sheet">
+    <div class="menu-sheet-header">
+      <span>圖層、視角與快速範例</span>
+      <button class="vision-close-btn" id="btn-close-compact-menu">關閉</button>
+    </div>
+
+    <div class="menu-tier">
+      <div class="menu-tier-title">層級 1：圖層與顯示開關</div>
+      <div class="menu-btn-grid">
+        <button class="btn active" id="m-btn-cutaway">外觀：剖面解剖</button>
+        <button class="btn active" id="m-btn-vision">驗光模擬：開</button>
+        <button class="btn" id="m-btn-obj-img">物體與網膜成像：關</button>
+        <button class="btn active" id="m-btn-ciliary">睫狀肌圖層：開</button>
+        <button class="btn active" id="m-btn-labels" style="grid-column: span 2;">眼球標籤：開</button>
+      </div>
+    </div>
+
+    <div class="menu-tier">
+      <div class="menu-tier-title">層級 2：3D 觀察視角</div>
+      <div class="menu-btn-grid">
+        <button class="btn" data-view="side">側面剖面</button>
+        <button class="btn" data-view="top">俯視（看散光）</button>
+        <button class="btn" data-view="front">正面（看瞳孔）</button>
+        <button class="btn" data-view="nerve">後側（看視神經）</button>
+      </div>
+    </div>
+
+    <div class="menu-tier">
+      <div class="menu-tier-title">層級 3：8 種快速教學範例</div>
+      <div class="menu-btn-grid">
+        <button class="btn" data-preset="normal">標準正常眼</button>
+        <button class="btn" data-preset="dark">暗室調光</button>
+        <button class="btn" data-preset="myopia">中高度近視</button>
+        <button class="btn" data-preset="hyperopia">遠視</button>
+        <button class="btn" data-preset="astigmatism">散光（雙焦線）</button>
+        <button class="btn" data-preset="presbyopia">老花看近</button>
+        <button class="btn" data-preset="glaucoma">青光眼高眼壓</button>
+        <button class="btn" data-preset="combo">複合症狀範例</button>
+      </div>
+    </div>
+
+    <div class="menu-tier">
+      <div class="menu-tier-title">層級 4：光線與構造圖例</div>
+      <div class="menu-legend-grid">
+        <div class="legend-item"><span class="legend-dot" style="background:#fbbf24;"></span>水平面光束（0°）</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>垂直面光束（90°）</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#e11d48;"></span>睫狀肌與懸韌帶</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#60a5fa;"></span>前房房水循環</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f97316;"></span>物體頂端成像線</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f87171;"></span>視神經受壓警示</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 平板與手機端：底部精簡操作列（確保同時只展開單一區塊，絕不蓋住眼球） -->
+  <nav class="compact-dock" id="compact-dock">
+    <button class="dock-btn" id="dock-btn-panel">參數滑桿（6）</button>
+    <button class="dock-btn active" id="dock-btn-vision">驗光模擬圖</button>
+    <button class="dock-btn" id="dock-btn-menu">範例與視角</button>
+  </nav>
 
   <!-- 右側雙頁籤面板：互動滑桿 / 公式與來源 -->
-  <aside class="control-panel">
+  <aside class="control-panel" id="control-panel">
+    <div class="panel-collapse-bar">
+      <span>互動參數控制面板</span>
+      <button class="vision-close-btn" id="btn-close-panel" title="將參數控制面板收合至右側">收合右側 »</button>
+    </div>
     <div class="panel-tabs">
       <button class="tab-btn active" data-tab="controls">互動控制（6 滑桿）</button>
       <button class="tab-btn" data-tab="formulas">公式與數值來源</button>
@@ -1053,6 +1707,7 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     // =========================================================================
     // 1. 全域狀態與光學常數（單位：mm，光軸為 X 軸，光線由 -X 射向 +X）
@@ -1071,15 +1726,21 @@
     };
 
     const state = {
-      brightness: 65,   // 0 ~ 100 (%)
-      objDemand: 0.0,   // 0.0 (∞) ~ 4.0 D (25 cm)
-      sphere: 0.0,      // -8.00 D (近視) ~ +5.00 D (遠視)
-      astig: 0.0,       // 0.00 D ~ 4.00 D (循規散光，垂直子午線多 +astig D)
-      age: 15,          // 15 ~ 70 歲
-      iop: 15,          // 12 ~ 42 mmHg
-      glasses: false,   // 是否配戴矯正鏡片
-      showLabels: true,
-      chartMode: 'balloon' // 'balloon' | 'snellen' | 'astig'
+      brightness: 65,         // 0 ~ 100 (%)
+      objDemand: 0.0,         // 0.0 (∞) ~ 4.0 D (25 cm)
+      sphere: 0.0,            // -8.00 D (近視) ~ +5.00 D (遠視)
+      astig: 0.0,             // 0.00 D ~ 4.00 D (循規散光，垂直子午線多 +astig D)
+      age: 15,                // 15 ~ 70 歲
+      iop: 15,                // 12 ~ 42 mmHg
+      glasses: false,         // 是否配戴矯正鏡片
+      showLabels: true,       // 眼球上的標籤開關（預設開啟）
+      dragMode: 'rotate',     // 'rotate' = 旋轉眼球；'pan' = 左鍵／單指直接拖曳移動眼球畫面
+      showVisionWindow: true, // 模擬視窗（預設開啟，可關閉）
+      showObjectImage: false, // 前方物體與視網膜倒立成像（預設關閉，可開啟觀察）
+      showCiliaryLayer: true, // 睫狀肌肉與懸韌帶圖層（預設開啟，可開關）
+      showControlPanel: true, // 右側互動參數面板（預設開啟，可收合至右側）
+      fullEyeView: false,     // false = 180° 縱向醫學剖面；true = 完整 360° 擬真眼球外觀
+      chartMode: 'balloon'    // 'balloon' | 'snellen' | 'astig'
     };
 
     // =========================================================================
@@ -1237,44 +1898,382 @@
     }
 
     // =========================================================================
-    // 3. 建立 Three.js 3D 場景與眼球剖面解剖模型
+    // 3. 建立 Three.js 攝影棚環境、高精細程序化醫學材質與擬真 3D 眼球模型
     // =========================================================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.5, 400);
-    camera.position.set(-4, 15, 56);
+    camera.position.set(-2, 4, 54);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.08;
     container.appendChild(renderer.domElement);
+
+    // 攝影棚柔光箱環境貼圖（賦予角膜、鞏膜、水晶體與眼內玻璃體真實濕潤反光與窗格高光）
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.82;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(-2, 0, 0);
-    controls.minDistance = 18;
-    controls.maxDistance = 120;
+    controls.screenSpacePanning = true;
+    controls.panSpeed = 1.05;
+    controls.target.set(-1, 0, 0);
+    controls.minDistance = 16;
+    controls.maxDistance = 125;
 
-    // 燈光配置
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.72);
-    scene.add(ambientLight);
+    // 暖白醫學攝影棚三點打光
+    const hemiLight = new THREE.HemisphereLight(0xfffcf5, 0xd4c8b8, 0.95);
+    scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    keyLight.position.set(-22, 32, 30);
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+    keyLight.position.set(-24, 28, 36);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
-    rimLight.position.set(28, -14, -22);
+    const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.55);
+    fillLight.position.set(22, -16, 24);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xfff7ed, 0.72);
+    rimLight.position.set(16, 20, -30);
     scene.add(rimLight);
+
+    // -------------------------------------------------------------------------
+    // 3.0 高解析度程序化醫學紋理生成器（鞏膜微血管、藍金放射虹膜、視網膜分支血管、水晶體纖維、焦點光暈）
+    // -------------------------------------------------------------------------
+    function makeSeededRng(seed) {
+      let s = seed >>> 0;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    // 紋理 1：擬真鞏膜（象牙白珠光底色 ＋ 細膩分岐紅色表層微血管 ＋ 角膜緣柔和灰暈）
+    function createScleraTextures() {
+      const w = 1024, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const rng = makeSeededRng(202611);
+
+      // 沿球面極角（Y 軸：頂端為角膜前緣，底端為後極視神經）繪製漸層
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0.00, '#e5dfdb');
+      grad.addColorStop(0.14, '#f5f0ec');
+      grad.addColorStop(0.32, '#f2e8e2');
+      grad.addColorStop(0.62, '#e6d3cb');
+      grad.addColorStop(1.00, '#d9c2b8');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 細微柔和肌理斑點
+      for (let i = 0; i < 600; i++) {
+        const x = rng() * w;
+        const y = h * (0.16 + rng() * 0.72);
+        const r = 6 + rng() * 24;
+        ctx.fillStyle = rng() > 0.5 ? 'rgba(210,165,155,0.035)' : 'rgba(255,252,248,0.04)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 遞迴繪製分支微血管（自赤道向角膜緣方向蜿蜒爬行）
+      function drawVein(x, y, angle, len, width, depth, alpha) {
+        if (depth <= 0 || len < 5) return;
+        ctx.strokeStyle = `rgba(176, 56, 56, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        let cx = x, cy = y, ang = angle;
+        const segs = 5;
+        const step = len / segs;
+        for (let s = 0; s < segs; s++) {
+          ang += (rng() - 0.5) * 0.55;
+          cx += Math.cos(ang) * step;
+          cy += Math.sin(ang) * step;
+          ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+
+        // 分支
+        const branches = depth > 2 ? 2 : (rng() > 0.35 ? 2 : 1);
+        for (let b = 0; b < branches; b++) {
+          const bAng = ang + (b === 0 ? -1 : 1) * (0.28 + rng() * 0.42);
+          drawVein(cx, cy, bAng, len * (0.58 + rng() * 0.22), width * 0.66, depth - 1, alpha * 0.78);
+        }
+      }
+
+      for (let i = 0; i < 34; i++) {
+        const sx = rng() * w;
+        const sy = h * (0.34 + rng() * 0.34);
+        const initAng = -Math.PI / 2 + (rng() - 0.5) * 1.4;
+        drawVein(sx, sy, initAng, 26 + rng() * 34, 1.35 + rng() * 0.8, 4, 0.28 + rng() * 0.14);
+      }
+
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = THREE.RepeatWrapping;
+      map.anisotropy = 8;
+      return map;
+    }
+
+    // 紋理 2：極座標藍金放射纖維虹膜（u = 角度 0..2π，v = 瞳孔緣 0 -> 角膜緣 1，支援瞳孔縮放自然拉伸）
+    function createIrisPolarTextures() {
+      const w = 1024, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = 512; bumpCanvas.height = 256;
+      const bCtx = bumpCanvas.getContext('2d');
+      bCtx.fillStyle = '#555555';
+      bCtx.fillRect(0, 0, 512, 256);
+
+      const rng = makeSeededRng(88421);
+
+      // 徑向底色（y = 0 對應瞳孔內緣，y = h 對應角膜外緣）
+      // 注意 CanvasTexture 預設 flipY = true，v=0 在底部 (y=h)，v=1 在頂部 (y=0)
+      // 因此 y = h 為瞳孔內緣，y = 0 為深藍黑角膜外環（Limbal Ring）
+      const bg = ctx.createLinearGradient(0, h, 0, 0);
+      bg.addColorStop(0.00, '#100905'); // 瞳孔色素緣
+      bg.addColorStop(0.06, '#6e4112'); // 內圈金褐虹膜捲縮輪
+      bg.addColorStop(0.24, '#a87128'); // 暖金琥珀色環
+      bg.addColorStop(0.36, '#154463'); // 金藍過渡帶
+      bg.addColorStop(0.62, '#1d5d82'); // 鈷藍基質層
+      bg.addColorStop(0.84, '#0c3048'); // 深海藍外層
+      bg.addColorStop(0.93, '#071928'); // 深炭藍角膜緣環
+      bg.addColorStop(1.00, '#040d16');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // 深色虹膜隱窩（Fuchs' crypts）增加立體深度
+      for (let i = 0; i < 42; i++) {
+        const cx = rng() * w;
+        const cy = h * (0.24 + rng() * 0.48);
+        const rx = 5 + rng() * 11;
+        const ry = 14 + rng() * 34;
+        ctx.fillStyle = `rgba(3, 12, 22, ${(0.35 + rng() * 0.42).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, (rng() - 0.5) * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        bCtx.fillStyle = '#181818';
+        bCtx.beginPath();
+        bCtx.ellipse(cx * 0.5, cy * 0.5, rx * 0.5, ry * 0.5, 0, 0, Math.PI * 2);
+        bCtx.fill();
+      }
+
+      // 460 條波浪狀放射藍色基質纖維（可跨接左右無縫循環）
+      const bluePalette = [
+        'rgba(186, 230, 253, 0.58)',
+        'rgba(125, 211, 252, 0.52)',
+        'rgba(56, 189, 248, 0.46)',
+        'rgba(14, 116, 144, 0.48)',
+        'rgba(224, 242, 254, 0.44)',
+        'rgba(7, 36, 58, 0.55)'
+      ];
+      for (let i = 0; i < 460; i++) {
+        const baseX = rng() * w;
+        const startY = h * (0.72 + rng() * 0.14); // 接近內環外側出發
+        const endY = h * (0.06 + rng() * 0.14);   // 延伸至外環邊緣
+        const col = bluePalette[Math.floor(rng() * bluePalette.length)];
+        const lw = 1.1 + rng() * 2.4;
+        const waveAmp = 3 + rng() * 10;
+        const waveFreq = 2 + rng() * 3;
+        const phase = rng() * Math.PI * 2;
+
+        const drawStroke = (xOffset) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let s = 0; s <= 14; s++) {
+            const t = s / 14;
+            const py = startY + (endY - startY) * t;
+            const px = baseX + xOffset + Math.sin(t * waveFreq * Math.PI + phase) * waveAmp * Math.sin(t * Math.PI);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        };
+        drawStroke(0);
+        if (baseX < 24) drawStroke(w);
+        if (baseX > w - 24) drawStroke(-w);
+
+        // 對應凹凸貼圖高脊
+        bCtx.strokeStyle = 'rgba(220,220,220,0.38)';
+        bCtx.lineWidth = lw * 0.6;
+        bCtx.beginPath();
+        bCtx.moveTo(baseX * 0.5, startY * 0.5);
+        bCtx.lineTo((baseX + (rng() - 0.5) * 10) * 0.5, endY * 0.5);
+        bCtx.stroke();
+      }
+
+      // 內圈暖金琥珀色纖維冠（Collarette，鋸齒放射狀金棕纖維，還原參考圖中央金環）
+      const goldPalette = [
+        'rgba(245, 198, 108, 0.72)',
+        'rgba(217, 152, 54, 0.68)',
+        'rgba(168, 102, 26, 0.65)',
+        'rgba(110, 62, 16, 0.62)'
+      ];
+      for (let i = 0; i < 240; i++) {
+        const bx = rng() * w;
+        const peakY = h * (0.58 + rng() * 0.17); // 鋸齒狀往藍色區延伸
+        const lw = 1.2 + rng() * 2.6;
+        ctx.strokeStyle = goldPalette[Math.floor(rng() * goldPalette.length)];
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(bx, h * 0.96);
+        ctx.quadraticCurveTo(bx + (rng() - 0.5) * 14, (h * 0.96 + peakY) * 0.5, bx + (rng() - 0.5) * 10, peakY);
+        ctx.stroke();
+      }
+
+      // 外環柔和深炭藍壓邊（Limbal Ring）
+      const limbal = ctx.createLinearGradient(0, 0, 0, h * 0.16);
+      limbal.addColorStop(0.0, 'rgba(4, 12, 22, 0.96)');
+      limbal.addColorStop(0.55, 'rgba(6, 20, 34, 0.55)');
+      limbal.addColorStop(1.0, 'rgba(6, 20, 34, 0.0)');
+      ctx.fillStyle = limbal;
+      ctx.fillRect(0, 0, w, h * 0.16);
+
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = THREE.RepeatWrapping;
+      map.anisotropy = 8;
+
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      bumpMap.wrapS = THREE.RepeatWrapping;
+
+      return { map, bumpMap };
+    }
+
+    // 紋理 3：眼底視網膜橘紅光澤 ＋ 中央視網膜分支血管網（對照參考圖 2）
+    function createFundusRetinaTexture() {
+      const w = 1024, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const rng = makeSeededRng(77123);
+
+      // Y 軸：頂部 y=0 對應前緣鋸齒緣，底部 y=h 對應視網膜後極（黃斑部與視神經盤）
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0.00, '#5a130b');
+      grad.addColorStop(0.32, '#8f2210');
+      grad.addColorStop(0.68, '#be3a16');
+      grad.addColorStop(0.90, '#d9541e');
+      grad.addColorStop(1.00, '#e87928');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 柔滑脈絡膜深層光影（低透明柔焦渲染，避免點狀顆粒感）
+      ctx.save();
+      ctx.filter = 'blur(10px)';
+      for (let i = 0; i < 160; i++) {
+        const x = rng() * w;
+        const y = h * (0.2 + rng() * 0.78);
+        ctx.fillStyle = rng() > 0.45 ? 'rgba(92, 16, 8, 0.045)' : 'rgba(251, 146, 60, 0.035)';
+        ctx.beginPath();
+        ctx.arc(x, y, 16 + rng() * 36, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 分支視網膜動靜脈（高對比深紅動脈與暗紅靜脈，自視網膜後極底部向上方周邊細緻分叉）
+      function drawRetinalVessel(x, y, ang, len, lw, depth, isVein) {
+        if (depth <= 0 || len < 6 || y < h * 0.16) return;
+        ctx.strokeStyle = isVein ? 'rgba(92, 6, 8, 0.92)' : 'rgba(175, 14, 14, 0.88)';
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        let cx = x, cy = y, a = ang;
+        const steps = 6;
+        for (let s = 0; s < steps; s++) {
+          a += (rng() - 0.5) * 0.36;
+          cx += Math.cos(a) * (len / steps);
+          cy += Math.sin(a) * (len / steps);
+          ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+
+        const nBranch = depth > 2 ? 2 : (rng() > 0.22 ? 2 : 1);
+        for (let b = 0; b < nBranch; b++) {
+          const spread = (b === 0 ? -1 : 1) * (0.22 + rng() * 0.36);
+          drawRetinalVessel(cx, cy, a + spread, len * (0.68 + rng() * 0.16), lw * 0.68, depth - 1, isVein);
+        }
+      }
+
+      // 沿後極圓周發出豐富分支血管樹（對標醫學圖譜密集微血管網）
+      for (let i = 0; i < 26; i++) {
+        const startX = (i / 26) * w + (rng() - 0.5) * 20;
+        const isVein = i % 2 === 0;
+        drawRetinalVessel(startX, h * 0.97, -Math.PI / 2 + (rng() - 0.5) * 0.58, 64 + rng() * 34, isVein ? 3.6 : 2.5, 5, isVein);
+      }
+
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = THREE.RepeatWrapping;
+      map.anisotropy = 8;
+      return map;
+    }
+
+    // 紋理 4：水晶體絲狀纖維紋理
+    function createLensFiberTexture() {
+      const s = 512;
+      const c = document.createElement('canvas');
+      c.width = s; c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#eef6fb';
+      ctx.fillRect(0, 0, s, s);
+      // 柔和同心與放射纖維
+      for (let i = 0; i < 36; i++) {
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(186,214,232,0.35)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(s / 2, s / 2, 16 + i * 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      return map;
+    }
+
+    // 紋理 5：視網膜焦點發光星芒貼圖（對照參考圖 2 視網膜高亮焦點）
+    function createFocusGlowTexture() {
+      const s = 256;
+      const c = document.createElement('canvas');
+      c.width = s; c.height = s;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(s / 2, s / 2, 2, s / 2, s / 2, s / 2);
+      g.addColorStop(0.00, 'rgba(255, 255, 255, 1.0)');
+      g.addColorStop(0.18, 'rgba(255, 247, 200, 0.92)');
+      g.addColorStop(0.45, 'rgba(251, 146, 60, 0.42)');
+      g.addColorStop(1.00, 'rgba(251, 146, 60, 0.0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, s, s);
+      const map = new THREE.CanvasTexture(c);
+      map.colorSpace = THREE.SRGBColorSpace;
+      return map;
+    }
+
+    const scleraTex = createScleraTextures();
+    const irisTexSet = createIrisPolarTextures();
+    const fundusTex = createFundusRetinaTexture();
+    const lensFiberTex = createLensFiberTexture();
+    const focusGlowTex = createFocusGlowTexture();
 
     const eyeRoot = new THREE.Group();
     scene.add(eyeRoot);
 
-    // 參考光軸虛線
+    // 參考光軸虛線（暖白背景上採低飽和灰藍）
     const axisGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-42, 0, 0),
       new THREE.Vector3(22, 0, 0)
@@ -1284,14 +2283,14 @@
       dashSize: 1.0,
       gapSize: 0.7,
       transparent: true,
-      opacity: 0.45
+      opacity: 0.35
     });
     const axisLine = new THREE.Line(axisGeo, axisMat);
     axisLine.computeLineDistances();
     eyeRoot.add(axisLine);
 
     // -------------------------------------------------------------------------
-    // 3.1 眼球外殼（鞏膜、脈絡膜、視網膜）：朝向 +Z 觀察者開啟 126° 縱向剖面
+    // 3.1 擬真眼球外殼（180° 乾淨醫學縱剖面＋三層切面壁厚 ／ 完整 360° 擬真外觀）
     //     以角膜緣 x = -10.5 作為縮放支點，眼軸伸縮時角膜緣零縫隙
     // -------------------------------------------------------------------------
     const LIMBUS_X = -10.5;
@@ -1299,83 +2298,124 @@
     posteriorGroup.position.set(LIMBUS_X, 0, 0);
     eyeRoot.add(posteriorGroup);
 
-    function createCutawayShell(radius, thetaStart, thetaLength, color, opacity, side, roughness = 0.55) {
-      // phi 範圍 0.85π ~ 2.15π：在 +Z 面向鏡頭側開啟 126° 剖面窗，保留上方、下方與後方內壁
-      const geo = new THREE.SphereGeometry(radius, 48, 32, Math.PI * 0.85, Math.PI * 1.30, thetaStart, thetaLength);
-      geo.rotateZ(Math.PI / 2);
-      const mat = new THREE.MeshPhysicalMaterial({
-        color,
-        roughness,
-        metalness: 0.05,
-        transparent: opacity < 1,
-        opacity,
-        side,
-        depthWrite: opacity >= 0.95
-      });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.x = -LIMBUS_X; // 使球心仍在世界座標 x = 0
-      return mesh;
-    }
+    const cutawayShellGroup = new THREE.Group();
+    posteriorGroup.add(cutawayShellGroup);
 
-    // 鞏膜外殼（白色半透明，前緣於 x ≈ -10.5 與角膜緣無縫銜接）
-    const scleraMesh = createCutawayShell(12.7, 0.56, Math.PI - 0.56, 0xe2e8f0, 0.42, THREE.DoubleSide, 0.45);
-    posteriorGroup.add(scleraMesh);
+    const fullOuterGroup = new THREE.Group();
+    fullOuterGroup.visible = state.fullEyeView;
+    posteriorGroup.add(fullOuterGroup);
 
-    // 脈絡膜中層（深紅褐色血管層）
-    const choroidMesh = createCutawayShell(12.3, 0.58, Math.PI - 0.58, 0x7f1d1d, 0.62, THREE.DoubleSide, 0.65);
-    posteriorGroup.add(choroidMesh);
+    // 180° 縱剖面：phi = π ~ 2π（保留 z <= 0 後半球，z = 0 呈現銳利醫學切面）
+    const scleraCutMat = new THREE.MeshPhysicalMaterial({
+      map: scleraTex,
+      roughness: 0.24,
+      metalness: 0.0,
+      clearcoat: 0.78,
+      clearcoatRoughness: 0.16,
+      side: THREE.FrontSide
+    });
+    const scleraCutGeo = new THREE.SphereGeometry(12.74, 64, 40, Math.PI, Math.PI, 0.55, Math.PI - 0.55);
+    scleraCutGeo.rotateZ(Math.PI / 2);
+    const scleraMesh = new THREE.Mesh(scleraCutGeo, scleraCutMat);
+    scleraMesh.position.x = -LIMBUS_X;
+    cutawayShellGroup.add(scleraMesh);
 
-    // 視網膜內層（內徑精準為 12.0 mm，對應正視眼焦點 x = +12.0 mm）
-    const retinaMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      emissive: 0x78350f,
-      emissiveIntensity: 0.35,
-      roughness: 0.5,
+    // 脈絡膜中層（深暗紅褐色）
+    const choroidMat = new THREE.MeshStandardMaterial({
+      color: 0x450a0a,
+      roughness: 0.65,
+      side: THREE.DoubleSide
+    });
+    const choroidGeo = new THREE.SphereGeometry(12.28, 56, 36, Math.PI, Math.PI, 0.57, Math.PI - 0.57);
+    choroidGeo.rotateZ(Math.PI / 2);
+    const choroidMesh = new THREE.Mesh(choroidGeo, choroidMat);
+    choroidMesh.position.x = -LIMBUS_X;
+    cutawayShellGroup.add(choroidMesh);
+
+    // 視網膜內層（內徑 12.0 mm，附分支視網膜血管網 ＋ 濕潤玻璃體光澤！）
+    const retinaMat = new THREE.MeshPhysicalMaterial({
+      map: fundusTex,
+      color: 0xffffff,
+      emissive: 0x6b1a09,
+      emissiveIntensity: 0.26,
+      roughness: 0.22,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.12,
       side: THREE.BackSide
     });
-    const retinaGeo = new THREE.SphereGeometry(12.0, 48, 32, Math.PI * 0.85, Math.PI * 1.30, 0.64, Math.PI - 0.64);
+    const retinaGeo = new THREE.SphereGeometry(12.0, 64, 40, Math.PI, Math.PI, 0.60, Math.PI - 0.60);
     retinaGeo.rotateZ(Math.PI / 2);
     const retinaMesh = new THREE.Mesh(retinaGeo, retinaMat);
     retinaMesh.position.x = -LIMBUS_X;
-    posteriorGroup.add(retinaMesh);
+    cutawayShellGroup.add(retinaMesh);
 
-    // 黃斑部中央凹（Fovea）標記環（緊貼視網膜後極 x = +11.95）
+    // z = 0 縱向切面三層解剖壁厚邊框（象牙鞏膜 ＋ 深褐脈絡膜 ＋ 暖橘視網膜，還原參考圖 2 切面質感）
+    function addCutWallRing(rIn, rOut, color, zOff) {
+      // 在 XY 平面畫環，避開前段角膜開口（對應 theta < 0.56，即角度接近 π）
+      const openHalf = 0.56;
+      const geo = new THREE.RingGeometry(rIn, rOut, 64, 1, -Math.PI + openHalf, Math.PI * 2 - openHalf * 2);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.42, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(-LIMBUS_X, 0, zOff);
+      cutawayShellGroup.add(mesh);
+    }
+    addCutWallRing(12.28, 12.74, 0xeae2da, 0.02); // 鞏膜切壁
+    addCutWallRing(12.02, 12.28, 0x3b0a0a, 0.03); // 脈絡膜切壁
+    addCutWallRing(11.88, 12.02, 0xd97736, 0.04); // 視網膜切壁
+
+    // 完整 360° 擬真鞏膜外球（供「外觀：完整眼球」與「正面看瞳孔」還原參考圖 1）
+    const scleraFullGeo = new THREE.SphereGeometry(12.74, 64, 48, 0, Math.PI * 2, 0.54, Math.PI - 0.54);
+    scleraFullGeo.rotateZ(Math.PI / 2);
+    const scleraFullMesh = new THREE.Mesh(scleraFullGeo, scleraCutMat);
+    scleraFullMesh.position.x = -LIMBUS_X;
+    fullOuterGroup.add(scleraFullMesh);
+
+    // 黃斑部中央凹（Fovea）微光標記環
     const foveaGeo = new THREE.RingGeometry(0.45, 1.05, 32);
-    const foveaMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide });
+    const foveaMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
     const foveaMesh = new THREE.Mesh(foveaGeo, foveaMat);
     foveaMesh.position.set(11.94 - LIMBUS_X, 0, 0);
     foveaMesh.rotation.y = -Math.PI / 2;
-    posteriorGroup.add(foveaMesh);
+    cutawayShellGroup.add(foveaMesh);
 
     // -------------------------------------------------------------------------
-    // 3.2 視神經與視神經盤（青光眼凹陷與變色區域，位於略偏鼻側 z = -2.9）
+    // 3.2 圓滑有機視神經莖（LatheGeometry 喇叭平順銜接）與視神經盤凹陷
     // -------------------------------------------------------------------------
     const opticNerveGroup = new THREE.Group();
-    opticNerveGroup.position.set(12.25 - LIMBUS_X, -0.5, -2.9);
-    opticNerveGroup.rotation.y = 0.22;
+    opticNerveGroup.position.set(12.35 - LIMBUS_X, -0.35, -1.65);
+    opticNerveGroup.rotation.y = 0.14;
     posteriorGroup.add(opticNerveGroup);
 
-    const nerveSheathGeo = new THREE.CylinderGeometry(1.75, 2.05, 7.2, 24);
+    // 平順喇叭口漸縮的象牙白視神經鞘（還原參考圖 2 右側流暢白莖）
+    const nerveProfile = [
+      new THREE.Vector2(3.15, -0.6),
+      new THREE.Vector2(2.35, 0.35),
+      new THREE.Vector2(1.92, 1.6),
+      new THREE.Vector2(1.82, 4.2),
+      new THREE.Vector2(1.95, 7.6),
+      new THREE.Vector2(0.01, 7.6)
+    ];
+    const nerveSheathGeo = new THREE.LatheGeometry(nerveProfile, 32);
     nerveSheathGeo.rotateZ(-Math.PI / 2);
-    const nerveMat = new THREE.MeshStandardMaterial({
-      color: 0xfdba74,
+    const nerveMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe6dfd7,
       emissive: 0x000000,
-      roughness: 0.55
+      roughness: 0.34,
+      clearcoat: 0.45
     });
     const nerveStalk = new THREE.Mesh(nerveSheathGeo, nerveMat);
-    nerveStalk.position.set(3.5, 0, 0);
     opticNerveGroup.add(nerveStalk);
 
     // 視神經盤邊緣（Optic Disc Rim）
-    const discRimGeo = new THREE.TorusGeometry(1.25, 0.22, 12, 28);
+    const discRimGeo = new THREE.TorusGeometry(1.18, 0.22, 12, 28);
     discRimGeo.rotateY(Math.PI / 2);
-    const discRimMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0x78350f, emissiveIntensity: 0.25 });
+    const discRimMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0x92400e, emissiveIntensity: 0.28 });
     const discRim = new THREE.Mesh(discRimGeo, discRimMat);
-    discRim.position.set(-0.25, 0, 0);
+    discRim.position.set(-0.35, 0, 0);
     opticNerveGroup.add(discRim);
 
     // 視神經盤中央杯狀凹陷（Cupping，隨 IOP 升高加深變大變紅）
-    const cupGeo = new THREE.ConeGeometry(0.95, 1.8, 24, 1, true);
+    const cupGeo = new THREE.ConeGeometry(0.92, 1.8, 24, 1, true);
     cupGeo.rotateZ(-Math.PI / 2);
     const cupMat = new THREE.MeshStandardMaterial({
       color: 0xfde68a,
@@ -1384,7 +2424,7 @@
       side: THREE.DoubleSide
     });
     const opticCup = new THREE.Mesh(cupGeo, cupMat);
-    opticCup.position.set(0.15, 0, 0);
+    opticCup.position.set(0.05, 0, 0);
     opticNerveGroup.add(opticCup);
 
     // 青光眼眼壓推擠箭頭群組（高眼壓時顯示，指向視神經盤）
@@ -1394,132 +2434,258 @@
     for (let i = 0; i < 6; i++) {
       const ang = (i / 6) * Math.PI * 2;
       const origin = new THREE.Vector3(3.5, Math.sin(ang) * 3.8, Math.cos(ang) * 3.8 - 1.0);
-      const target = new THREE.Vector3(10.8, -0.5, -2.6);
+      const target = new THREE.Vector3(10.8, -0.35, -1.6);
       const dir = target.clone().sub(origin).normalize();
-      const arrow = new THREE.ArrowHelper(dir, origin, 4.2, 0xf87171, 1.1, 0.75);
+      const arrow = new THREE.ArrowHelper(dir, origin, 4.2, 0xdc2626, 1.1, 0.75);
       pressureArrowsGroup.add(arrow);
       pressureArrows.push(arrow);
     }
     pressureArrowsGroup.visible = false;
 
     // -------------------------------------------------------------------------
-    // 3.3 角膜（透明前凸球面，支援散光時垂直／水平非對稱變形）
+    // 3.3 濕潤透明角膜穹頂（含攝影棚高光反射與散光非對稱曲率變形）
     // -------------------------------------------------------------------------
-    const corneaGeo = new THREE.SphereGeometry(7.7, 40, 28, 0, Math.PI * 2, 0, 0.88);
+    const corneaGeo = new THREE.SphereGeometry(7.85, 56, 36, 0, Math.PI * 2, 0, 0.90);
     corneaGeo.rotateZ(Math.PI / 2);
     const corneaMat = new THREE.MeshPhysicalMaterial({
-      color: 0xbae6fd,
-      roughness: 0.08,
+      color: 0xffffff,
+      roughness: 0.03,
       metalness: 0.0,
-      transmission: 0.72,
+      transmission: 0.92,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.34,
       ior: 1.376,
-      side: THREE.DoubleSide
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.02,
+      reflectivity: 1.0,
+      envMapIntensity: 1.85,
+      depthWrite: false,
+      side: THREE.FrontSide
     });
     const corneaMesh = new THREE.Mesh(corneaGeo, corneaMat);
     corneaMesh.position.set(-4.35, 0, 0);
     eyeRoot.add(corneaMesh);
 
-    // 角膜子午線輔助細環（讓散光時的「橄欖球形」曲率差一目了然）
+    // 角膜窗格反光亮點（還原參考圖 1 右上柔和柔光箱高光，讓正面瞳孔視角更具真實濕潤感）
+    const catchlightGeo = new THREE.PlaneGeometry(1.5, 1.05);
+    const catchlightMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const catchlightMesh = new THREE.Mesh(catchlightGeo, catchlightMat);
+    catchlightMesh.position.set(-11.72, 1.75, -1.45);
+    catchlightMesh.lookAt(-18, 4.5, -4.5);
+    eyeRoot.add(catchlightMesh);
+
+    // 角膜子午線輔助細環（僅在散光 > 0 時明顯顯示，避免平常干擾擬真質感）
     const corneaHLineGeo = new THREE.BufferGeometry();
     const corneaVLineGeo = new THREE.BufferGeometry();
-    const corneaHLine = new THREE.Line(corneaHLineGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.75 }));
-    const corneaVLine = new THREE.Line(corneaVLineGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 }));
+    const corneaHLine = new THREE.Line(corneaHLineGeo, new THREE.LineBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.85 }));
+    const corneaVLine = new THREE.Line(corneaVLineGeo, new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.9 }));
     eyeRoot.add(corneaHLine);
     eyeRoot.add(corneaVLine);
 
     // -------------------------------------------------------------------------
-    // 3.4 虹膜與動態瞳孔（隨環境亮度縮放 2 mm ~ 8 mm）
+    // 3.4 擬真藍金放射纖維虹膜與動態瞳孔（極座標 UV 拉伸，支援 180° 剖面與 360° 完整模式）
     // -------------------------------------------------------------------------
     const irisGroup = new THREE.Group();
     irisGroup.position.set(OPTICS.xIris, 0, 0);
     eyeRoot.add(irisGroup);
 
     const irisMat = new THREE.MeshStandardMaterial({
-      color: 0x1e40af,
-      roughness: 0.65,
-      metalness: 0.1,
+      map: irisTexSet.map,
+      bumpMap: irisTexSet.bumpMap,
+      bumpScale: 0.22,
+      roughness: 0.42,
+      metalness: 0.05,
       side: THREE.DoubleSide
     });
     let irisMesh = null;
+
+    // 完整模式專用深黑瞳孔背板（讓正面視角瞳孔呈現深邃墨黑，還原參考圖 1）
+    const pupilDarkBack = new THREE.Mesh(
+      new THREE.CircleGeometry(5.6, 48),
+      new THREE.MeshBasicMaterial({ color: 0x030508, side: THREE.DoubleSide })
+    );
+    pupilDarkBack.rotation.y = -Math.PI / 2;
+    pupilDarkBack.position.x = 0.28;
+    pupilDarkBack.visible = state.fullEyeView;
+    irisGroup.add(pupilDarkBack);
 
     function rebuildIris(pupilRadius) {
       if (irisMesh) {
         irisGroup.remove(irisMesh);
         irisMesh.geometry.dispose();
       }
-      // 剖面虹膜（與鞏膜同步於 +Z 面向鏡頭側開口 126°）
-      const outerR = 6.2;
+      const outerR = 6.38;
       const innerR = THREE.MathUtils.clamp(pupilRadius, 0.95, 4.3);
-      const geo = new THREE.RingGeometry(innerR, outerR, 48, 1, -Math.PI * 0.65, Math.PI * 1.30);
+      const isFull = state.fullEyeView;
+      // 完整模式繪製 360° 圓環；剖面模式繪製 180°（z <= 0，精準對齊 z = 0 切面）
+      const thetaStart = isFull ? 0 : -Math.PI * 0.5;
+      const thetaLen = isFull ? Math.PI * 2 : Math.PI;
+      const segs = isFull ? 96 : 56;
+
+      const geo = new THREE.RingGeometry(innerR, outerR, segs, 6, thetaStart, thetaLen);
+      // 覆寫為真實極座標 UV（u = 角度比例，v = 0 瞳孔緣 -> 1 外環緣），確保瞳孔縮放時金環與藍纖維自然伸縮
+      const pos = geo.attributes.position;
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vy = pos.getY(i);
+        const r = Math.hypot(vx, vy);
+        let ang = Math.atan2(vy, vx);
+        if (ang < 0) ang += Math.PI * 2;
+        const u = ang / (Math.PI * 2);
+        const v = THREE.MathUtils.clamp((r - innerR) / Math.max(0.01, outerR - innerR), 0, 1);
+        uv.setXY(i, u, v);
+      }
       geo.rotateY(Math.PI / 2);
       irisMesh = new THREE.Mesh(geo, irisMat);
       irisGroup.add(irisMesh);
+      pupilDarkBack.visible = isFull;
     }
     rebuildIris(2.05);
 
-    // 前房角小樑網排水警示環（青光眼高眼壓時變橘紅，於 +Z 開口對齊）
-    const angleRingGeo = new THREE.TorusGeometry(6.15, 0.26, 12, 36, Math.PI * 1.30);
+    // 前房角小樑網排水警示環（對齊 180° 切面，正常時低調，高眼壓青光眼時亮起紅橘警示）
+    const angleRingGeo = new THREE.TorusGeometry(6.35, 0.24, 12, 36, Math.PI);
     angleRingGeo.rotateY(Math.PI / 2);
-    angleRingGeo.rotateX(-Math.PI * 0.65);
+    angleRingGeo.rotateX(-Math.PI * 0.5);
     const angleRingMat = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       emissive: 0x0284c7,
-      emissiveIntensity: 0.35
+      emissiveIntensity: 0.2,
+      transparent: true,
+      opacity: 0.72
     });
     const angleRing = new THREE.Mesh(angleRingGeo, angleRingMat);
     angleRing.position.set(-9.3, 0, 0);
     eyeRoot.add(angleRing);
 
     // -------------------------------------------------------------------------
-    // 3.5 水晶體、睫狀肌與懸韌帶（看近增厚變陡，老花受限與微黃硬化）
+    // 3.5 擬真絲狀水晶體與獨立可開關之「睫狀肌肉圖層」（對照參考圖 2 柔白懸韌帶與紅肌環）
     // -------------------------------------------------------------------------
     const lensMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe0f2fe,
-      roughness: 0.12,
+      map: lensFiberTex,
+      color: 0xf4f9fc,
+      roughness: 0.14,
       metalness: 0.0,
+      transmission: 0.55,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.76,
       ior: 1.406,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.1,
       side: THREE.DoubleSide
     });
-    const lensGeo = new THREE.SphereGeometry(4.4, 36, 24);
+    const lensGeo = new THREE.SphereGeometry(4.45, 48, 32);
     const lensMesh = new THREE.Mesh(lensGeo, lensMat);
     lensMesh.position.set(OPTICS.xLens, 0, 0);
     eyeRoot.add(lensMesh);
 
-    // 睫狀體環（Ciliary Body，於 +Z 開口與剖面同步）
-    const ciliaryGeo = new THREE.TorusGeometry(6.55, 0.65, 14, 36, Math.PI * 1.30);
-    ciliaryGeo.rotateY(Math.PI / 2);
-    ciliaryGeo.rotateX(-Math.PI * 0.65);
-    const ciliaryMat = new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.65 });
-    const ciliaryMesh = new THREE.Mesh(ciliaryGeo, ciliaryMat);
-    ciliaryMesh.position.set(OPTICS.xLens, 0, 0);
-    eyeRoot.add(ciliaryMesh);
+    // 獨立睫狀肌肉圖層群組（可透過按鈕一鍵開啟／關閉）
+    const ciliaryLayerGroup = new THREE.Group();
+    ciliaryLayerGroup.visible = state.showCiliaryLayer;
+    eyeRoot.add(ciliaryLayerGroup);
 
-    // 懸韌帶（Zonular Fibers）
-    const zonuleMat = new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.65 });
+    // 肌肉伸縮群組（隨看近調焦向內收縮並略微前移）
+    const ciliaryMuscleGroup = new THREE.Group();
+    ciliaryMuscleGroup.position.set(OPTICS.xLens, 0, 0);
+    ciliaryLayerGroup.add(ciliaryMuscleGroup);
+
+    // A. 貼合眼球內壁的楔形睫狀體肌肉環（LatheGeometry 三角剖面，無突兀棍狀外凸，對標參考圖 2）
+    const ciliaryMat = new THREE.MeshPhysicalMaterial({
+      color: 0x6b1420,
+      emissive: 0x3b0712,
+      emissiveIntensity: 0.22,
+      roughness: 0.38,
+      clearcoat: 0.55,
+      side: THREE.DoubleSide
+    });
+    const ciliaryProfile = [
+      new THREE.Vector2(6.55, -1.45), // 前段貼近角膜緣
+      new THREE.Vector2(5.95, -0.45), // 睫狀肌內側厚丘（Müller 環狀肌）
+      new THREE.Vector2(7.85,  1.25), // 平滑過渡至脈絡膜（Brücke 縱行肌）
+      new THREE.Vector2(9.15,  2.40), // 鋸齒緣貼合內壁
+      new THREE.Vector2(9.55,  2.30),
+      new THREE.Vector2(7.45, -1.45)
+    ];
+    // LatheGeometry 繞 Y 軸旋轉，rotateZ(-Math.PI / 2) 後沿 +X 軸展開，phi=π..2π 對齊 z<=0 切面
+    const ciliaryWedgeGeo = new THREE.LatheGeometry(ciliaryProfile, 44, Math.PI * 0.5, Math.PI);
+    ciliaryWedgeGeo.rotateZ(-Math.PI / 2);
+    const ciliaryMesh = new THREE.Mesh(ciliaryWedgeGeo, ciliaryMat);
+    ciliaryMuscleGroup.add(ciliaryMesh);
+
+    // B. 絲狀柔白睫狀突皺褶（Ciliary Processes，緊貼楔形肌內緣朝水晶體赤道微凸，對標參考圖 2）
+    const ciliaryProcessMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf1ece8,
+      emissive: 0x4c0519,
+      emissiveIntensity: 0.08,
+      roughness: 0.28,
+      clearcoat: 0.6
+    });
+
+    const FIBER_COUNT = 28;
+    const processGeo = new THREE.ConeGeometry(0.26, 0.95, 10);
+
+    for (let i = 0; i < FIBER_COUNT; i++) {
+      const ang = -Math.PI * 0.49 + (i / (FIBER_COUNT - 1)) * (Math.PI * 0.98);
+      const sinA = Math.sin(ang);
+      const cosA = -Math.cos(ang);
+
+      const proc = new THREE.Mesh(processGeo, ciliaryProcessMat);
+      proc.position.set(-0.32, sinA * 5.65, cosA * 5.65);
+      const radialDir = new THREE.Vector3(0, -sinA, -cosA).normalize();
+      proc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), radialDir);
+      ciliaryMuscleGroup.add(proc);
+    }
+
+    // C. 雙層立體絲狀懸韌帶（放鬆看遠緊繃亮白直線，收縮看近呈現微彎弛緩弧線）
+    const zonuleMat = new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.88 });
     const zonuleGeo = new THREE.BufferGeometry();
     const zonuleLines = new THREE.LineSegments(zonuleGeo, zonuleMat);
-    eyeRoot.add(zonuleLines);
+    ciliaryLayerGroup.add(zonuleLines);
 
-    function updateZonules(ciliaryScale, lensEqR) {
+    function updateZonules(ciliaryScale, lensEqR, muscleEffort, lensX) {
       const pts = [];
-      const count = 18;
+      const count = 28;
+      const rOut = 5.75 * ciliaryScale;
+      const xCiliary = OPTICS.xLens - muscleEffort * 0.35;
+      const slackSag = muscleEffort * 0.36;
+
       for (let i = 0; i < count; i++) {
-        const ang = -Math.PI * 0.62 + (i / (count - 1)) * (Math.PI * 1.24);
-        const yIn = Math.sin(ang) * lensEqR;
-        const zIn = -Math.cos(ang) * lensEqR;
-        const yOut = Math.sin(ang) * (6.3 * ciliaryScale);
-        const zOut = -Math.cos(ang) * (6.3 * ciliaryScale);
-        pts.push(OPTICS.xLens, yIn, zIn, OPTICS.xLens, yOut, zOut);
+        const ang = -Math.PI * 0.49 + (i / (count - 1)) * (Math.PI * 0.98);
+        const sinA = Math.sin(ang);
+        const cosA = -Math.cos(ang);
+
+        for (const layerSign of [-1, 1]) {
+          const xIn = lensX + layerSign * 0.44;
+          const xOut = xCiliary + layerSign * 0.26;
+          const yIn = sinA * (lensEqR - 0.12);
+          const zIn = cosA * (lensEqR - 0.12);
+          const yOut = sinA * rOut;
+          const zOut = cosA * rOut;
+
+          const xMid = (xIn + xOut) * 0.5 + layerSign * slackSag;
+          const yMid = (yIn + yOut) * 0.5;
+          const zMid = (zIn + zOut) * 0.5;
+
+          pts.push(xIn, yIn, zIn, xMid, yMid, zMid);
+          pts.push(xMid, yMid, zMid, xOut, yOut, zOut);
+        }
       }
       zonuleGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      zonuleMat.color.setRGB(
+        THREE.MathUtils.lerp(0.98, 0.72, muscleEffort),
+        THREE.MathUtils.lerp(0.98, 0.88, muscleEffort),
+        THREE.MathUtils.lerp(1.0, 0.96, muscleEffort)
+      );
     }
 
     // -------------------------------------------------------------------------
-    // 3.6 房水流動微粒（青光眼高眼壓時滯留於前房）
+    // 3.6 房水流動微粒（對齊 180° 切面，青光眼高眼壓時滯留並轉為警示紅橘）
     // -------------------------------------------------------------------------
     const AQ_COUNT = 54;
     const aqPositions = new Float32Array(AQ_COUNT * 3);
@@ -1527,15 +2693,15 @@
     const aqAngles = new Float32Array(AQ_COUNT);
     for (let i = 0; i < AQ_COUNT; i++) {
       aqPhases[i] = Math.random();
-      aqAngles[i] = -Math.PI * 0.62 + Math.random() * Math.PI * 1.24;
+      aqAngles[i] = -Math.PI * 0.48 + Math.random() * Math.PI * 0.96;
     }
     const aqGeo = new THREE.BufferGeometry();
     aqGeo.setAttribute('position', new THREE.BufferAttribute(aqPositions, 3));
     const aqMat = new THREE.PointsMaterial({
-      color: 0x60a5fa,
-      size: 0.48,
+      color: 0x0284c7,
+      size: 0.42,
       transparent: true,
-      opacity: 0.85
+      opacity: 0.72
     });
     const aqPoints = new THREE.Points(aqGeo, aqMat);
     eyeRoot.add(aqPoints);
@@ -1549,17 +2715,21 @@
     eyeRoot.add(specGroup);
 
     const specMat = new THREE.MeshPhysicalMaterial({
-      color: 0x7dd3fc,
-      roughness: 0.08,
-      metalness: 0.05,
+      color: 0xcbe9f9,
+      roughness: 0.06,
+      metalness: 0.0,
+      transmission: 0.82,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.52,
+      ior: 1.50,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
       side: THREE.DoubleSide
     });
     let specMesh = null;
     const specRim = new THREE.Mesh(
-      new THREE.TorusGeometry(6.8, 0.22, 12, 40),
-      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 })
+      new THREE.TorusGeometry(6.75, 0.14, 12, 48),
+      new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.55, roughness: 0.15, clearcoat: 1.0 })
     );
     specRim.rotation.y = Math.PI / 2;
     specGroup.add(specRim);
@@ -1605,97 +2775,147 @@
     }
 
     // -------------------------------------------------------------------------
-    // 3.8 物體箭頭（左側發光正立箭頭）與視網膜倒立實像
+    // 3.8 前方物體（正立發光標靶箭頭）與視網膜倒立實像（預設關閉，可切換開啟觀察）
     // -------------------------------------------------------------------------
     const objectArrowGroup = new THREE.Group();
+    objectArrowGroup.visible = state.showObjectImage;
     eyeRoot.add(objectArrowGroup);
 
-    function createBiColorArrow(length, radius, invertColors = false) {
+    function createBiColorArrow(length, radius, withBase = false) {
       const g = new THREE.Group();
-      const topColor = invertColors ? 0x34d399 : 0xf97316;
-      const botColor = invertColors ? 0xf97316 : 0x34d399;
+      const topColor = 0xf97316;
+      const botColor = 0x34d399;
 
       const topShaft = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius, radius, length * 0.42, 12),
+        new THREE.CylinderGeometry(radius, radius, length * 0.42, 14),
         new THREE.MeshBasicMaterial({ color: topColor })
       );
       topShaft.position.y = length * 0.21;
       g.add(topShaft);
 
       const topCone = new THREE.Mesh(
-        new THREE.ConeGeometry(radius * 2.4, length * 0.22, 14),
+        new THREE.ConeGeometry(radius * 2.6, length * 0.24, 16),
         new THREE.MeshBasicMaterial({ color: topColor })
       );
-      topCone.position.y = length * 0.51;
+      topCone.position.y = length * 0.52;
       g.add(topCone);
 
+      // 中央橫桿（方便對比正立與上下倒立方向）
+      const midBar = new THREE.Mesh(
+        new THREE.BoxGeometry(radius * 2.2, radius * 1.1, radius * 3.6),
+        new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+      );
+      g.add(midBar);
+
       const botShaft = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius, radius, length * 0.42, 12),
+        new THREE.CylinderGeometry(radius, radius, length * 0.42, 14),
         new THREE.MeshBasicMaterial({ color: botColor })
       );
       botShaft.position.y = -length * 0.21;
       g.add(botShaft);
 
       const botCap = new THREE.Mesh(
-        new THREE.SphereGeometry(radius * 1.5, 12, 12),
+        new THREE.SphereGeometry(radius * 1.65, 14, 14),
         new THREE.MeshBasicMaterial({ color: botColor })
       );
-      botCap.position.y = -length * 0.43;
+      botCap.position.y = -length * 0.44;
       g.add(botCap);
+
+      if (withBase) {
+        const baseRing = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius * 4.2, radius * 4.8, 0.35, 20),
+          new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.3 })
+        );
+        baseRing.position.y = -length * 0.50;
+        g.add(baseRing);
+      }
 
       return g;
     }
 
-    const objArrow = createBiColorArrow(10.5, 0.24, false);
+    const objArrow = createBiColorArrow(10.5, 0.26, true);
     objectArrowGroup.add(objArrow);
 
-    // 視網膜上的倒立實像箭頭（旋轉 180°，紅尖朝下、綠尾朝上）
+    // 視網膜上的倒立實像箭頭（旋轉 180°，橘紅尖端朝下、翠綠基座朝上）
     const retImageGroup = new THREE.Group();
+    retImageGroup.visible = state.showObjectImage;
     eyeRoot.add(retImageGroup);
-    const retArrow = createBiColorArrow(4.2, 0.14, false);
-    retArrow.rotation.z = Math.PI; // 倒立！
+    const retArrow = createBiColorArrow(4.4, 0.15, false);
+    retArrow.rotation.z = Math.PI;
     retImageGroup.add(retArrow);
 
-    // 視網膜成像模糊光斑（橢圓形，反映水平／垂直獨立模糊圈！）
+    // 視網膜倒立成像之失焦光暈背板（合焦時緊密微亮，失焦時擴散泛橘模糊）
+    const retImgHaloGeo = new THREE.PlaneGeometry(3.2, 5.2);
+    retImgHaloGeo.rotateY(-Math.PI / 2);
+    const retImgHaloMat = new THREE.MeshBasicMaterial({
+      color: 0xfb923c,
+      transparent: true,
+      opacity: 0.0,
+      side: THREE.DoubleSide
+    });
+    const retImgHalo = new THREE.Mesh(retImgHaloGeo, retImgHaloMat);
+    retImgHalo.position.x = 0.06;
+    retImageGroup.add(retImgHalo);
+
+    // 視網膜成像模糊光斑與高亮焦點星芒（對照參考圖 2 視網膜發光亮點）
     const blurSpotGeo = new THREE.CircleGeometry(1.0, 32);
     blurSpotGeo.rotateY(-Math.PI / 2);
     const blurSpotMat = new THREE.MeshBasicMaterial({
       color: 0xfef08a,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.72,
       side: THREE.DoubleSide
     });
     const blurSpotMesh = new THREE.Mesh(blurSpotGeo, blurSpotMat);
     eyeRoot.add(blurSpotMesh);
 
+    const focusGlowMat = new THREE.SpriteMaterial({
+      map: focusGlowTex,
+      color: 0xfff7d6,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const focusGlowSprite = new THREE.Sprite(focusGlowMat);
+    focusGlowSprite.scale.set(5.2, 5.2, 1);
+    eyeRoot.add(focusGlowSprite);
+
     // -------------------------------------------------------------------------
-    // 3.9 3D 雙子午線光束與焦線標記（水平金色 0°、垂直青色 90°、成像主光線）
+    // 3.9 3D 柔光體積光束、雙子午線折射光線與焦線標記
     // -------------------------------------------------------------------------
     const raysGroup = new THREE.Group();
     eyeRoot.add(raysGroup);
 
-    const rayHMat = new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.9 });
-    const rayVMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
-    const chiefTopMat = new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.65 });
-    const chiefBotMat = new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.65 });
+    const rayHMat = new THREE.LineBasicMaterial({ color: 0xea580c, transparent: true, opacity: 0.88 });
+    const rayVMat = new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.88 });
+    const chiefTopMat = new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.78 });
+    const chiefBotMat = new THREE.LineBasicMaterial({ color: 0x059669, transparent: true, opacity: 0.78 });
+    const beamSheathMat = new THREE.MeshBasicMaterial({
+      color: 0xfdba74,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
 
     // 焦點／焦線 3D 視覺標記
     const focalHMarker = new THREE.Mesh(
       new THREE.CylinderGeometry(0.14, 0.14, 2.2, 10),
-      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+      new THREE.MeshBasicMaterial({ color: 0xea580c })
     );
     eyeRoot.add(focalHMarker);
 
     const focalVMarker = new THREE.Mesh(
       new THREE.CylinderGeometry(0.14, 0.14, 2.2, 10),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      new THREE.MeshBasicMaterial({ color: 0x0284c7 })
     );
     focalVMarker.rotation.x = Math.PI / 2; // 垂直面光線匯聚成水平焦線
     eyeRoot.add(focalVMarker);
 
     const singleFocusSphere = new THREE.Mesh(
-      new THREE.SphereGeometry(0.42, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      new THREE.SphereGeometry(0.38, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
     );
     eyeRoot.add(singleFocusSphere);
 
@@ -1789,32 +3009,119 @@
         addMeridianRay('V', f);
       }
 
-      // 倒立實像主光線（從物體紅箭頭頂端經光心射向視網膜下方；綠尾端射向視網膜上方）
-      const xNodal = OPTICS.xLens + 1.2;
-      const objTopY = 5.2;
-      const imgScale = (m.xRetina - xNodal) / (xNodal - xObjVis);
-      const retBotY = -objTopY * imgScale;
+      // 柔和暖橘體積光帶（沿垂直切面勾勒入射至視網膜之光束包絡，還原參考圖 2 溫潤光流）
+      if (!state.fullEyeView) {
+        const dGC = (OPTICS.xCornea - OPTICS.xSpectacle) / 1000;
+        const dCI = (OPTICS.xIris - OPTICS.xCornea) / 1000;
+        let uUnit = 0;
+        if (state.objDemand > 0.01) {
+          uUnit = 1.0 / Math.max(0.15, (1 / state.objDemand) - dGC);
+        }
+        const tEnv = traceParaxial(1.0, uUnit, m.pSpecV, m.pCorneaV, m.pLensActual, state.glasses);
+        const yIrisU = tEnv.yC + tEnv.u1 * dCI;
+        const sc = Math.abs(yIrisU) > 1e-4 ? (maxRayR / yIrisU) : maxRayR;
+        const xArr = [xObjVis, OPTICS.xSpectacle, OPTICS.xCornea, OPTICS.xLens, m.xRetina];
+        const yArr = [
+          sc - (uUnit * sc) * ((OPTICS.xSpectacle - xObjVis) / 1000),
+          sc,
+          tEnv.yC * sc,
+          tEnv.yL * sc,
+          tEnv.yL * sc + (tEnv.u2 * sc) * ((m.xRetina - OPTICS.xLens) / 1000)
+        ];
+        const verts = [];
+        for (let i = 0; i < xArr.length - 1; i++) {
+          const x0 = xArr[i], x1 = xArr[i + 1];
+          const y0 = yArr[i], y1 = yArr[i + 1];
+          verts.push(
+            x0, y0, 0.06,  x1, y1, 0.06,  x0, -y0, 0.06,
+            x1, y1, 0.06,  x1, -y1, 0.06, x0, -y0, 0.06
+          );
+        }
+        const sheathGeo = new THREE.BufferGeometry();
+        sheathGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        beamSheathMat.opacity = 0.06 + (state.brightness / 100) * 0.16;
+        raysGroup.add(new THREE.Mesh(sheathGeo, beamSheathMat));
+      }
 
-      const topRayGeo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(xObjVis, objTopY, 0),
-        new THREE.Vector3(xNodal, 0, 0),
-        new THREE.Vector3(m.xRetina - 0.15, retBotY, 0)
-      ]);
-      raysGroup.add(new THREE.Line(topRayGeo, chiefTopMat));
+      // 物體與視網膜倒立成像（依 state.showObjectImage 開關顯示）
+      objectArrowGroup.visible = state.showObjectImage;
+      retImageGroup.visible = state.showObjectImage;
 
-      const botRayGeo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(xObjVis, -objTopY * 0.85, 0),
-        new THREE.Vector3(xNodal, 0, 0),
-        new THREE.Vector3(m.xRetina - 0.15, objTopY * 0.85 * imgScale, 0)
-      ]);
-      raysGroup.add(new THREE.Line(botRayGeo, chiefBotMat));
+      if (state.showObjectImage) {
+        const xNodal = OPTICS.xLens + 1.2;
+        const objTopY = 5.4;
+        const objBotY = -4.6;
+        const xImgPlane = THREE.MathUtils.clamp(m.xFocusV, 2.0, 21.0);
+        const chiefSlopeTop = -objTopY / (xNodal - xObjVis);
+        const chiefSlopeBot = -objBotY / (xNodal - xObjVis);
 
-      // 更新視網膜上倒立箭頭位置與清晰度（緊貼視網膜內壁 x = m.xRetina）
-      retImageGroup.position.set(m.xRetina - 0.14, 0, 0);
-      const retScale = THREE.MathUtils.clamp((Math.abs(retBotY) / 2.2), 0.5, 1.15);
-      retImageGroup.scale.setScalar(retScale);
+        // 1. 過光心直線（物體頂端紅線 -> 視網膜下方；物體底端綠線 -> 視網膜上方）
+        const retTopY = chiefSlopeTop * (m.xRetina - 0.15 - xNodal);
+        const retBotY = chiefSlopeBot * (m.xRetina - 0.15 - xNodal);
 
-      // 更新模糊光斑（橢圓形反映散光水平／垂直差異）
+        const topChiefGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(xObjVis, objTopY, 0),
+          new THREE.Vector3(xNodal, 0, 0),
+          new THREE.Vector3(m.xRetina - 0.15, retTopY, 0)
+        ]);
+        raysGroup.add(new THREE.Line(topChiefGeo, chiefTopMat));
+
+        const botChiefGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(xObjVis, objBotY, 0),
+          new THREE.Vector3(xNodal, 0, 0),
+          new THREE.Vector3(m.xRetina - 0.15, retBotY, 0)
+        ]);
+        raysGroup.add(new THREE.Line(botChiefGeo, chiefBotMat));
+
+        // 2. 上方邊緣成像折射線（經角膜與水晶體折射後於實際像面 xImgPlane 與主光線交會）
+        const yImgTopAtFocus = chiefSlopeTop * (xImgPlane - xNodal);
+        const yCorneaEdge = Math.min(m.pupilRad * 0.85, 3.2);
+        const yLensEdge = yCorneaEdge * 0.86;
+        const slopeAfterLens = (yImgTopAtFocus - yLensEdge) / (xImgPlane - OPTICS.xLens);
+        const yEdgeAtRet = yLensEdge + slopeAfterLens * (m.xRetina - 0.15 - OPTICS.xLens);
+
+        const topEdgeGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(xObjVis, objTopY, 0),
+          new THREE.Vector3(OPTICS.xCornea, yCorneaEdge, 0),
+          new THREE.Vector3(OPTICS.xLens, yLensEdge, 0),
+          new THREE.Vector3(m.xRetina - 0.15, yEdgeAtRet, 0)
+        ]);
+        const topEdgeMat = new THREE.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.78 });
+        raysGroup.add(new THREE.Line(topEdgeGeo, topEdgeMat));
+
+        // 若實際倒立像面落在視網膜後方（遠視／老花），補畫後方虛線交會點
+        if (xImgPlane > m.xRetina + 0.35) {
+          const extTopGeo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(m.xRetina - 0.15, retTopY, 0),
+            new THREE.Vector3(xImgPlane, yImgTopAtFocus, 0),
+            new THREE.Vector3(m.xRetina - 0.15, yEdgeAtRet, 0)
+          ]);
+          const extTopMat = new THREE.LineDashedMaterial({
+            color: 0xf97316,
+            dashSize: 0.4,
+            gapSize: 0.3,
+            transparent: true,
+            opacity: 0.72
+          });
+          const extTopLine = new THREE.Line(extTopGeo, extTopMat);
+          extTopLine.computeLineDistances();
+          raysGroup.add(extTopLine);
+        }
+
+        // 更新視網膜上倒立箭頭位置、尺寸與失焦光暈
+        retImageGroup.position.set(m.xRetina - 0.18, 0, 0);
+        const retScale = THREE.MathUtils.clamp((Math.abs(retTopY) / 2.3), 0.55, 1.18);
+        retImageGroup.scale.setScalar(retScale);
+
+        const defocusBlur = Math.max(m.blurH, m.blurV);
+        const haloSpread = THREE.MathUtils.clamp(defocusBlur * 5.2, 0, 1.35);
+        retImgHalo.scale.set(1, 1 + haloSpread * 0.45, 1 + haloSpread * 0.65);
+        retImgHaloMat.opacity = defocusBlur > 0.025 ? THREE.MathUtils.clamp(defocusBlur * 2.2, 0.12, 0.55) : 0.0;
+      }
+
+      // 更新模糊光斑與視網膜星芒發光亮點
+      blurSpotMesh.visible = !state.fullEyeView;
+      focusGlowSprite.visible = !state.fullEyeView;
       blurSpotMesh.position.set(m.xRetina - 0.10, 0, 0);
       const spotZ = Math.max(0.28, m.blurH * 1.15);
       const spotY = Math.max(0.28, m.blurV * 1.15);
@@ -1823,11 +3130,16 @@
       blurSpotMat.opacity = THREE.MathUtils.clamp(0.85 - avgBlur * 0.14, 0.22, 0.85);
       blurSpotMat.color.setHex(avgBlur < 0.25 ? 0xfef08a : 0xfb923c);
 
+      focusGlowSprite.position.set(m.xRetina - 0.22, 0, 0.12);
+      const glowSize = THREE.MathUtils.clamp(3.6 + avgBlur * 6.5, 3.6, 8.5);
+      focusGlowSprite.scale.set(glowSize, glowSize, 1);
+      focusGlowMat.opacity = THREE.MathUtils.clamp((0.35 + (state.brightness / 100) * 0.65) * (1.0 - avgBlur * 0.6), 0.22, 0.96);
+
       // 更新焦點與散光雙焦線標記
       const hasAstigSplit = m.sturmInterval > 0.35;
-      focalHMarker.visible = hasAstigSplit;
-      focalVMarker.visible = hasAstigSplit;
-      singleFocusSphere.visible = !hasAstigSplit;
+      focalHMarker.visible = !state.fullEyeView && hasAstigSplit;
+      focalVMarker.visible = !state.fullEyeView && hasAstigSplit;
+      singleFocusSphere.visible = !state.fullEyeView && !hasAstigSplit;
 
       if (hasAstigSplit) {
         focalHMarker.position.set(THREE.MathUtils.clamp(m.xFocusH, -2, 21), 0, 0);
@@ -1857,6 +3169,9 @@
       }
       corneaHLineGeo.setFromPoints(hPts);
       corneaVLineGeo.setFromPoints(vPts);
+      const showAstigGuides = state.astig > 0.1 && !state.fullEyeView;
+      corneaHLine.visible = showAstigGuides;
+      corneaVLine.visible = showAstigGuides;
     }
 
     // =========================================================================
@@ -1864,13 +3179,15 @@
     // =========================================================================
     const labelsLayer = document.getElementById('labels-layer');
     const labelDefs = [
-      { id: 'cornea', text: '角膜（主折射 73%）', pos: new THREE.Vector3(-12.2, 4.8, 0), cls: '' },
-      { id: 'iris', text: '虹膜 ／ 瞳孔（調光）', pos: new THREE.Vector3(-8.5, 6.4, 0), cls: 'accent-cyan' },
-      { id: 'angle', text: '前房角（房水排出）', pos: new THREE.Vector3(-9.3, -6.2, 0), cls: '' },
-      { id: 'lens', text: '水晶體（調焦）', pos: new THREE.Vector3(-6.9, 3.6, 2.2), cls: '' },
-      { id: 'ciliary', text: '睫狀肌 ／ 懸韌帶', pos: new THREE.Vector3(-6.9, -7.2, 0), cls: '' },
-      { id: 'retina', text: '視網膜（倒立實像）', pos: new THREE.Vector3(12.0, 5.2, 0), cls: 'accent-gold' },
-      { id: 'nerve', text: '視神經盤', pos: new THREE.Vector3(15.2, -1.2, -3.2), cls: 'accent-red' }
+      { id: 'cornea',   text: '角膜（主折射 73%）', shortText: '角膜',     pos: new THREE.Vector3(-14.6, 3.2, 0), cls: '' },
+      { id: 'iris',     text: '虹膜 ／ 瞳孔（調光）', shortText: '瞳孔調光', pos: new THREE.Vector3(-9.2, 7.2, 0), cls: 'accent-cyan' },
+      { id: 'angle',    text: '前房角（房水排出）', shortText: '前房角',   pos: new THREE.Vector3(-10.8, -6.5, 0), cls: '' },
+      { id: 'lens',     text: '水晶體（調焦）',     shortText: '水晶體',   pos: new THREE.Vector3(-6.4, 2.2, 1.4), cls: '' },
+      { id: 'ciliary',  text: '睫狀肌 ／ 懸韌帶',   shortText: '睫狀肌',   pos: new THREE.Vector3(-5.8, -9.2, 0), cls: 'accent-red', onlyCiliary: true },
+      { id: 'retina',   text: '視網膜（感光層）',   shortText: '視網膜',   pos: new THREE.Vector3(11.4, 5.8, 0), cls: 'accent-gold' },
+      { id: 'nerve',    text: '視神經盤',           shortText: '視神經',   pos: new THREE.Vector3(16.2, -0.8, -1.8), cls: 'accent-red' },
+      { id: 'objArrow', text: '前方正立物體',       shortText: '正立物體', pos: new THREE.Vector3(-38.0, 7.2, 0), cls: 'accent-gold', onlyObjImg: true },
+      { id: 'retImg',   text: '視網膜倒立實像',     shortText: '倒立實像', pos: new THREE.Vector3(11.8, -5.6, 0), cls: 'accent-gold', onlyObjImg: true }
     ];
 
     const labelNodes = labelDefs.map(def => {
@@ -1881,18 +3198,129 @@
       return { def, el };
     });
 
+    // 安全可視矩形（動態扣除頂部列、底部列／抽屜、右側控制面板，確保 3D 眼球與標籤永遠不被遮擋）
+    let safeRect = { left: 16, right: window.innerWidth - 360, top: 130, bottom: window.innerHeight - 24 };
+
+    function computeSafeViewportRect() {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const isCompact = W < 1100 || H <= 520;
+      const isPhoneLandscape = W >= 560 && H <= 520;
+      const isMobilePortrait = W < 768 && !isPhoneLandscape;
+
+      const topBarRect = document.getElementById('top-bar')?.getBoundingClientRect();
+      const topPad = topBarRect ? Math.min(H * 0.34, topBarRect.bottom + 8) : 90;
+
+      let leftPad = 12;
+      let rightPad = W - 12;
+      let bottomPad = H - 14;
+
+      if (isCompact) {
+        const dockRect = document.getElementById('compact-dock')?.getBoundingClientRect();
+        if (dockRect && dockRect.height > 0) {
+          bottomPad = Math.min(bottomPad, dockRect.top - 6);
+        }
+      }
+
+      // 若驗光模擬視窗開啟
+      if (state.showVisionWindow) {
+        const vRect = document.getElementById('vision-card')?.getBoundingClientRect();
+        if (vRect && vRect.height > 0) {
+          if (isMobilePortrait) {
+            bottomPad = Math.min(bottomPad, vRect.top - 6);
+          } else if (isPhoneLandscape) {
+            leftPad = Math.max(leftPad, vRect.right + 10);
+          } else if (isCompact) {
+            bottomPad = Math.min(bottomPad, Math.max(topPad + 180, vRect.top + 36));
+          }
+        }
+      }
+
+      // 若參數控制面板開啟
+      if (state.showControlPanel) {
+        const pRect = document.getElementById('control-panel')?.getBoundingClientRect();
+        if (pRect && pRect.height > 0) {
+          if (isMobilePortrait) {
+            bottomPad = Math.min(bottomPad, pRect.top - 6);
+          } else {
+            rightPad = Math.min(rightPad, pRect.left - 12);
+          }
+        }
+      }
+
+      if (rightPad - leftPad < 120) {
+        leftPad = 12;
+        rightPad = W - 12;
+      }
+      if (bottomPad - topPad < 120) {
+        bottomPad = H - 64;
+      }
+
+      safeRect = { left: leftPad, right: rightPad, top: topPad, bottom: bottomPad };
+      return safeRect;
+    }
+
+    function updateCameraSafeFraming() {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const r = computeSafeViewportRect();
+      const cx = (r.left + r.right) * 0.5;
+      const cy = (r.top + r.bottom) * 0.5;
+      const safeW = Math.max(160, r.right - r.left);
+      const safeH = Math.max(160, r.bottom - r.top);
+
+      // 依安全區域寬高比微調 FOV，窄螢幕手機自動放大視野角避免眼球左右裁切
+      const safeAspect = safeW / safeH;
+      const targetFov = safeAspect < 0.85 ? 48 : safeAspect < 1.15 ? 43 : 38;
+      camera.fov = targetFov;
+      camera.aspect = W / H;
+
+      // 將 3D 渲染中心精準偏移至未被 UI 遮擋的安全區域正中央
+      const offsetX = (W * 0.5) - cx;
+      const offsetY = (H * 0.5) - cy;
+      camera.setViewOffset(W, H, offsetX, offsetY, W, H);
+      camera.updateProjectionMatrix();
+    }
+
+    function getViewportDistScale() {
+      const r = computeSafeViewportRect();
+      const safeW = Math.max(180, r.right - r.left);
+      const safeH = Math.max(180, r.bottom - r.top);
+      const fullH = Math.max(1, window.innerHeight);
+      const safeAspect = safeW / safeH;
+      // 當安全區較窄（手機直立）或較矮（底部抽屜展開）時，自動等比拉遠鏡頭確保整顆眼球完整可見
+      const widthNeed = safeAspect < 1.15 ? (1.18 / Math.max(0.55, safeAspect)) : 1.0;
+      const heightNeed = (safeH / fullH) < 0.58 ? (0.64 / Math.max(0.32, safeH / fullH)) : 1.0;
+      return THREE.MathUtils.clamp(Math.max(widthNeed, heightNeed), 1.0, 1.78);
+    }
+
     function updateLabels(xRetina) {
       labelsLayer.style.display = state.showLabels ? 'block' : 'none';
       if (!state.showLabels) return;
 
+      const isMobile = window.innerWidth < 768 || window.innerHeight <= 520;
+      const xObjVis = -38.0 + (state.objDemand / 4.0) * 9.5;
       labelDefs[5].pos.x = xRetina;
       labelDefs[6].pos.x = xRetina + 3.4;
+      labelDefs[7].pos.x = xObjVis;
+      labelDefs[8].pos.x = xRetina - 0.2;
 
       const w = window.innerWidth;
       const h = window.innerHeight;
       const tmp = new THREE.Vector3();
 
       for (const item of labelNodes) {
+        if (item.def.onlyObjImg && !state.showObjectImage) {
+          item.el.style.opacity = '0';
+          continue;
+        }
+        if (item.def.onlyCiliary && !state.showCiliaryLayer) {
+          item.el.style.opacity = '0';
+          continue;
+        }
+        const desiredText = isMobile ? item.def.shortText : item.def.text;
+        if (item.el.textContent !== desiredText) item.el.textContent = desiredText;
+
         tmp.copy(item.def.pos).project(camera);
         if (tmp.z > 1) {
           item.el.style.opacity = '0';
@@ -1900,8 +3328,7 @@
         }
         const sx = (tmp.x * 0.5 + 0.5) * w;
         const sy = (-tmp.y * 0.5 + 0.5) * h;
-        // 避開右側面板覆蓋區域
-        const visible = sx > 20 && sx < w - 355 && sy > 90 && sy < h - 24;
+        const visible = sx > safeRect.left + 12 && sx < safeRect.right - 12 && sy > safeRect.top + 8 && sy < safeRect.bottom - 8;
         item.el.style.opacity = visible ? '1' : '0';
         item.el.style.left = `${sx}px`;
         item.el.style.top = `${sy}px`;
@@ -2422,39 +3849,61 @@
       const m = computeOpticalMetrics();
       currentMetrics = m;
 
-      // 1. 眼球眼軸伸縮（以角膜緣 LIMBUS_X 為支點，確保前緣無縫且視網膜精準落於 m.xRetina）
+      // 1. 眼球眼軸伸縮與剖面／完整外觀切換
       const backScaleX = (m.xRetina - LIMBUS_X) / (OPTICS.xRetinaBase - LIMBUS_X);
       posteriorGroup.scale.set(backScaleX, 1, 1);
+      cutawayShellGroup.visible = !state.fullEyeView;
+      fullOuterGroup.visible = state.fullEyeView;
+      lensMesh.visible = !state.fullEyeView;
+      angleRing.visible = !state.fullEyeView;
+      aqPoints.visible = !state.fullEyeView;
+      raysGroup.visible = !state.fullEyeView;
+      axisLine.visible = !state.fullEyeView;
+      catchlightMesh.visible = state.fullEyeView;
 
-      // 2. 瞳孔大小與虹膜重建
+      // 2. 瞳孔大小與虹膜重建（依外觀模式繪製 180° 剖面或 360° 完整藍金虹膜）
       rebuildIris(m.pupilRad);
 
-      // 3. 視網膜明暗視覺微調（暗處呈現微冷桿細胞活躍光澤，亮處呈現暖金錐細胞光澤）
+      // 3. 視網膜明暗視覺微調（保留擬真紅橘眼底血管紋理，暗室略降亮度偏冷藍紫）
       const darkT = 1 - state.brightness / 100;
       retinaMat.color.setRGB(
-        THREE.MathUtils.lerp(0.96, 0.48, darkT),
-        THREE.MathUtils.lerp(0.62, 0.56, darkT),
-        THREE.MathUtils.lerp(0.05, 0.72, darkT)
+        THREE.MathUtils.lerp(1.0, 0.56, darkT),
+        THREE.MathUtils.lerp(0.98, 0.62, darkT),
+        THREE.MathUtils.lerp(0.96, 0.78, darkT)
       );
+      retinaMat.emissiveIntensity = THREE.MathUtils.lerp(0.28, 0.08, darkT);
 
-      // 4. 水晶體厚薄、硬化微黃色澤與睫狀肌收縮
+      // 4. 水晶體厚薄、硬化微黃色澤與睫狀肌肉圖層收縮（Helmholtz 機制）
       const accommFrac = THREE.MathUtils.clamp(m.accommUsed / 10.0, 0, 1);
+      // 看近時睫狀肌即使用力收縮（老花時肌肉仍收縮、懸韌帶放鬆，但硬化水晶體難以鼓起）
+      const muscleEffort = THREE.MathUtils.clamp(Math.max(m.accommUsed / 4.0, state.objDemand / 3.5), 0, 1);
       const lensScaleX = (m.lensThickness / 3.6) * 0.42;
       const lensEqR = 4.4 * (1 - accommFrac * 0.08);
+      const lensX = OPTICS.xLens - accommFrac * 0.25;
       lensMesh.scale.set(lensScaleX, 1 - accommFrac * 0.08, 1 - accommFrac * 0.08);
-      lensMesh.position.x = OPTICS.xLens - accommFrac * 0.25;
+      lensMesh.position.x = lensX;
 
       // 隨年齡微幅變黃（生理性核硬化視覺提示）
       const ageT = THREE.MathUtils.clamp((state.age - 15) / 55, 0, 1);
       lensMat.color.setRGB(
-        THREE.MathUtils.lerp(0.88, 0.96, ageT),
-        THREE.MathUtils.lerp(0.95, 0.87, ageT),
-        THREE.MathUtils.lerp(1.0, 0.55, ageT)
+        THREE.MathUtils.lerp(0.95, 0.98, ageT),
+        THREE.MathUtils.lerp(0.98, 0.90, ageT),
+        THREE.MathUtils.lerp(1.0, 0.62, ageT)
       );
 
-      const ciliaryScale = 1.0 - accommFrac * 0.07;
-      ciliaryMesh.scale.set(1, ciliaryScale, ciliaryScale);
-      updateZonules(ciliaryScale, lensEqR);
+      // 睫狀肌肉圖層顯示狀態、收縮內縮與充血亮色提示
+      ciliaryLayerGroup.visible = state.showCiliaryLayer && !state.fullEyeView;
+      const ciliaryScale = 1.0 - muscleEffort * 0.10;
+      ciliaryMuscleGroup.scale.set(1.0 + muscleEffort * 0.08, ciliaryScale, ciliaryScale);
+      ciliaryMuscleGroup.position.x = OPTICS.xLens - muscleEffort * 0.35;
+      ciliaryMat.emissiveIntensity = 0.18 + muscleEffort * 0.68;
+      ciliaryProcessMat.emissiveIntensity = 0.10 + muscleEffort * 0.65;
+      ciliaryProcessMat.color.setRGB(
+        THREE.MathUtils.lerp(0.91, 1.0, muscleEffort),
+        THREE.MathUtils.lerp(0.85, 0.42, muscleEffort),
+        THREE.MathUtils.lerp(0.83, 0.38, muscleEffort)
+      );
+      updateZonules(ciliaryScale, lensEqR, muscleEffort, lensX);
 
       // 5. 角膜散光非對稱曲率
       updateCorneaMeridians();
@@ -2462,25 +3911,26 @@
       // 6. 青光眼：前房角排水警示、視神經盤凹陷加深與壓力箭頭
       const g = m.glaucomaSeverity;
       angleRingMat.color.setRGB(
-        THREE.MathUtils.lerp(0.22, 0.97, g),
-        THREE.MathUtils.lerp(0.74, 0.28, g),
-        THREE.MathUtils.lerp(0.97, 0.28, g)
+        THREE.MathUtils.lerp(0.22, 0.95, g),
+        THREE.MathUtils.lerp(0.74, 0.22, g),
+        THREE.MathUtils.lerp(0.97, 0.22, g)
       );
-      angleRingMat.emissiveIntensity = 0.3 + g * 1.1;
+      angleRingMat.emissiveIntensity = 0.18 + g * 1.1;
 
       opticCup.scale.set(1.0 + g * 2.1, 0.45 + g * 0.85, 0.45 + g * 0.85);
-      opticCup.position.x = 0.15 + g * 1.1;
+      opticCup.position.x = 0.05 + g * 1.1;
       cupMat.emissiveIntensity = g * 0.95;
+      // 正常為擬真象牙白視神經鞘，高眼壓漸轉紅腫受壓
       nerveMat.color.setRGB(
-        THREE.MathUtils.lerp(0.99, 0.88, g),
-        THREE.MathUtils.lerp(0.73, 0.35, g),
-        THREE.MathUtils.lerp(0.45, 0.35, g)
+        THREE.MathUtils.lerp(0.90, 0.88, g),
+        THREE.MathUtils.lerp(0.87, 0.36, g),
+        THREE.MathUtils.lerp(0.84, 0.34, g)
       );
       nerveMat.emissive.setRGB(g * 0.35, 0, 0);
-      pressureArrowsGroup.visible = g > 0.05;
+      pressureArrowsGroup.visible = !state.fullEyeView && g > 0.05;
 
       // 7. 矯正鏡片
-      specGroup.visible = state.glasses;
+      specGroup.visible = state.glasses && !state.fullEyeView;
       if (state.glasses) {
         rebuildSpectacleLens(state.sphere + m.rxAdd, state.astig);
       }
@@ -2553,13 +4003,13 @@
       const focusEl = document.getElementById('met-focus');
       if (Math.abs(m.defocusMm) < 0.18 && m.sturmInterval < 0.3) {
         focusEl.textContent = '0.00 mm（合焦）';
-        focusEl.style.color = '#34d399';
+        focusEl.style.color = '#059669';
       } else if (m.defocusMm < 0) {
         focusEl.textContent = `前方 ${Math.abs(m.defocusMm).toFixed(2)} mm`;
-        focusEl.style.color = '#fbbf24';
+        focusEl.style.color = '#c2410c';
       } else {
         focusEl.textContent = `後方 ${m.defocusMm.toFixed(2)} mm`;
-        focusEl.style.color = '#f87171';
+        focusEl.style.color = '#dc2626';
       }
 
       // 公式頁籤即時帶入計算
@@ -2618,14 +4068,20 @@
       document.getElementById('chk-glasses').checked = state.glasses;
     }
 
-    // 相機平滑過渡
+    // 相機平滑過渡（自動依目前手機／平板／電腦安全視區比例調整視距，確保眼球不被裁切）
     let camAnim = null;
+    let lastBaseCam = { pos: [-2, 1.5, 52], target: [0, 0, 0] };
     function moveCameraTo(pos, target) {
+      lastBaseCam = { pos: [...pos], target: [...target] };
+      const distScale = getViewportDistScale();
+      const tgtVec = new THREE.Vector3(...target);
+      const rawVec = new THREE.Vector3(...pos);
+      const scaledPos = tgtVec.clone().add(rawVec.sub(tgtVec).multiplyScalar(distScale));
       camAnim = {
         startPos: camera.position.clone(),
-        endPos: new THREE.Vector3(...pos),
+        endPos: scaledPos,
         startTarget: controls.target.clone(),
-        endTarget: new THREE.Vector3(...target),
+        endTarget: tgtVec,
         t: 0
       };
     }
@@ -2633,7 +4089,7 @@
     const presets = {
       normal: {
         vals: { brightness: 65, objDemand: 0, sphere: 0, astig: 0, age: 15, iop: 15, glasses: false },
-        cam: [[-4, 15, 56], [-2, 0, 0]],
+        cam: [[-2, 1.5, 52], [0, 0, 0]],
         tag: '標準正常眼',
         msg: '正常正視眼眼軸 24.00 mm，平行光經角膜與水晶體兩次折射後，於視網膜黃斑部精準形成倒立實像。'
       },
@@ -2683,13 +4139,19 @@
 
     document.querySelectorAll('[data-preset]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const p = presets[btn.dataset.preset];
+        const key = btn.dataset.preset;
+        const p = presets[key];
         Object.assign(state, p.vals);
+        setFullEyeView(key === 'dark', false);
         syncInputsFromState();
         highlightSliderCard(null);
         updateAll(null);
         showSingleSentence(p.tag, p.msg);
-        moveCameraTo(p.cam[0], p.cam[1]);
+        if (key === 'dark') {
+          moveCameraTo([-39, 0.5, 0.8], [-2, 0, 0]);
+        } else {
+          moveCameraTo(p.cam[0], p.cam[1]);
+        }
       });
     });
 
@@ -2697,16 +4159,326 @@
       document.querySelector('[data-preset="normal"]').click();
     });
 
-    document.getElementById('btn-labels').addEventListener('click', (e) => {
+    // -------------------------------------------------------------------------
+    // 跨裝置 UI 開關同步（桌面工具列 ＋ 平板／手機階層選單 ＋ 底部精簡操作列）
+    // -------------------------------------------------------------------------
+    const isCompactViewport = () => window.innerWidth < 1100 || window.innerHeight <= 520;
+
+    const visionCardEl = document.getElementById('vision-card');
+    const controlPanelEl = document.getElementById('control-panel');
+    const topBarEl = document.getElementById('top-bar');
+    const btnToggleCutaway = document.getElementById('btn-toggle-cutaway');
+    const mBtnCutaway = document.getElementById('m-btn-cutaway');
+    const btnToggleVision = document.getElementById('btn-toggle-vision');
+    const btnToggleObjImg = document.getElementById('btn-toggle-obj-img');
+    const btnToggleCiliary = document.getElementById('btn-toggle-ciliary');
+    const btnTogglePanel = document.getElementById('btn-toggle-panel');
+    const btnOpenPanel = document.getElementById('btn-open-panel');
+    const btnLabels = document.getElementById('btn-labels');
+
+    // 平板／手機階層選單與底部列按鈕
+    const compactMenuBackdrop = document.getElementById('compact-menu-backdrop');
+    const compactMenuSheet = document.getElementById('compact-menu-sheet');
+    const mBtnVision = document.getElementById('m-btn-vision');
+    const mBtnObjImg = document.getElementById('m-btn-obj-img');
+    const mBtnCiliary = document.getElementById('m-btn-ciliary');
+    const mBtnLabels = document.getElementById('m-btn-labels');
+    const dockBtnPanel = document.getElementById('dock-btn-panel');
+    const dockBtnVision = document.getElementById('dock-btn-vision');
+    const dockBtnMenu = document.getElementById('dock-btn-menu');
+
+    function setCompactMenuOpen(open) {
+      compactMenuBackdrop.classList.toggle('open', open);
+      compactMenuSheet.classList.toggle('open', open);
+      dockBtnMenu.classList.toggle('active', open);
+    }
+
+    function scheduleSafeReframe(recenterCamera = false) {
+      requestAnimationFrame(() => {
+        updateCameraSafeFraming();
+        if (recenterCamera) {
+          moveCameraTo(lastBaseCam.pos, lastBaseCam.target);
+        }
+      });
+    }
+
+    // 驗光模擬視窗開關（預設開啟；平板／手機開啟時自動收合參數面板，避免上下夾擠蓋住眼球）
+    function setVisionWindowVisible(show, skipMutual = false) {
+      state.showVisionWindow = show;
+      if (show && !skipMutual && isCompactViewport() && state.showControlPanel) {
+        setControlPanelVisible(false, true);
+      }
+      visionCardEl.classList.toggle('is-hidden', !show);
+      document.getElementById('viewport-move-pad')?.classList.toggle('above-vision', show);
+      btnToggleVision.textContent = `驗光模擬：${show ? '開' : '關'}`;
+      btnToggleVision.classList.toggle('active', show);
+      mBtnVision.textContent = `驗光模擬：${show ? '開' : '關'}`;
+      mBtnVision.classList.toggle('active', show);
+      dockBtnVision.classList.toggle('active', show);
+      scheduleSafeReframe(isCompactViewport());
+    }
+
+    // 右側／底部互動參數控制面板收合與展開
+    function setControlPanelVisible(show, skipMutual = false) {
+      state.showControlPanel = show;
+      if (show && !skipMutual && isCompactViewport() && state.showVisionWindow) {
+        setVisionWindowVisible(false, true);
+      }
+      controlPanelEl.classList.toggle('is-collapsed', !show);
+      topBarEl.classList.toggle('panel-collapsed', !show);
+      btnOpenPanel.classList.toggle('visible', !show);
+      btnTogglePanel.textContent = `參數控制：${show ? '開' : '關'}`;
+      btnTogglePanel.classList.toggle('active', show);
+      dockBtnPanel.classList.toggle('active', show);
+      scheduleSafeReframe(isCompactViewport());
+    }
+
+    // 前方物體與視網膜倒立成像開關（預設關閉）
+    function toggleObjectImage() {
+      state.showObjectImage = !state.showObjectImage;
+      const txt = `物體與網膜成像：${state.showObjectImage ? '開' : '關'}`;
+      btnToggleObjImg.textContent = txt;
+      btnToggleObjImg.classList.toggle('active', state.showObjectImage);
+      mBtnObjImg.textContent = txt;
+      mBtnObjImg.classList.toggle('active', state.showObjectImage);
+      updateAll(null);
+      if (state.showObjectImage) {
+        showSingleSentence(
+          '物體與網膜成像',
+          '已開啟前方正立物體與視網膜倒立實像，可觀察橘紅頂端與翠綠底端光線交叉後在視網膜上下顛倒成像。'
+        );
+        moveCameraTo([-8, 12, 66], [-8, 0, 0]);
+      } else {
+        showSingleSentence(
+          '物體與網膜成像',
+          '已關閉前方物體與倒立成像顯示，恢復專注於眼球內部雙子午線折射與焦點觀察。'
+        );
+      }
+    }
+
+    // 睫狀肌肉圖層開關（預設開啟）
+    function toggleCiliaryLayer() {
+      state.showCiliaryLayer = !state.showCiliaryLayer;
+      const txt = `睫狀肌圖層：${state.showCiliaryLayer ? '開' : '關'}`;
+      btnToggleCiliary.textContent = txt;
+      btnToggleCiliary.classList.toggle('active', state.showCiliaryLayer);
+      mBtnCiliary.textContent = txt;
+      mBtnCiliary.classList.toggle('active', state.showCiliaryLayer);
+      ciliaryLayerGroup.visible = state.showCiliaryLayer;
+      showSingleSentence(
+        '睫狀肌圖層',
+        state.showCiliaryLayer
+          ? '已開啟睫狀肌肉圖層（環狀肌、縱行肌、睫狀突與雙層懸韌帶），拉動「物體距離」可觀察肌肉收縮與懸韌帶鬆緊變化。'
+          : '已隱藏睫狀肌肉與懸韌帶圖層，方便清楚檢視角膜、瞳孔與水晶體內部光線折射。'
+      );
+    }
+
+    // 眼球上的標籤開關（預設開啟）
+    function toggleLabels() {
       state.showLabels = !state.showLabels;
-      e.target.textContent = `構造標籤：${state.showLabels ? '開' : '關'}`;
-      e.target.classList.toggle('active', state.showLabels);
+      const txt = `眼球標籤：${state.showLabels ? '開' : '關'}`;
+      btnLabels.textContent = txt;
+      btnLabels.classList.toggle('active', state.showLabels);
+      mBtnLabels.textContent = txt;
+      mBtnLabels.classList.toggle('active', state.showLabels);
+      showSingleSentence(
+        '眼球標籤',
+        state.showLabels
+          ? '已開啟眼球上的構造標籤，可即時對照角膜、瞳孔、水晶體、睫狀肌與視網膜位置。'
+          : '已關閉眼球上的構造標籤，方便以純淨畫面觀察光線折射與眼底結構。'
+      );
+    }
+
+    // 眼球畫面移動模式切換（左鍵／單指可切換「旋轉」或「直接拖曳移動眼球」）、方向微調與調焦全景
+    const btnModeRotate = document.getElementById('btn-mode-rotate');
+    const btnModePan = document.getElementById('btn-mode-pan');
+    function setDragMode(mode) {
+      state.dragMode = mode;
+      const isPan = mode === 'pan';
+      controls.mouseButtons.LEFT = isPan ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+      controls.touches.ONE = isPan ? THREE.TOUCH.DOLLY_PAN : THREE.TOUCH.ROTATE;
+      container.classList.toggle('pan-mode', isPan);
+      btnModeRotate.classList.toggle('active', !isPan);
+      btnModePan.classList.toggle('active', isPan);
+      showSingleSentence(
+        isPan ? '移動眼球模式' : '旋轉眼球模式',
+        isPan
+          ? '已切換為「移動眼球」模式：直接拖曳畫面即可上下左右搬移眼球至最方便觀察調焦的位置。'
+          : '已切換為「旋轉」模式：左鍵或單指拖曳可 360° 旋轉眼球，右鍵拖曳仍可平移畫面。'
+      );
+    }
+
+    function panEyeballOnScreen(dirX, dirY) {
+      // dirX > 0 代表眼球往畫面右側移動（即相機與目標點往畫面左側平移）
+      camAnim = null;
+      const dist = camera.position.distanceTo(controls.target);
+      const step = dist * 0.08;
+      const rightVec = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+      const upVec = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+      const delta = rightVec.multiplyScalar(-dirX * step).add(upVec.multiplyScalar(-dirY * step));
+      camera.position.add(delta);
+      controls.target.add(delta);
+      controls.update();
+    }
+
+    function zoomEyeball(factor) {
+      camAnim = null;
+      const offset = camera.position.clone().sub(controls.target);
+      const newLen = THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance);
+      offset.setLength(newLen);
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+    }
+
+    btnModeRotate.addEventListener('click', () => setDragMode('rotate'));
+    btnModePan.addEventListener('click', () => setDragMode('pan'));
+    document.getElementById('btn-pan-left').addEventListener('click', () => panEyeballOnScreen(-1, 0));
+    document.getElementById('btn-pan-right').addEventListener('click', () => panEyeballOnScreen(1, 0));
+    document.getElementById('btn-pan-up').addEventListener('click', () => panEyeballOnScreen(0, 1));
+    document.getElementById('btn-pan-down').addEventListener('click', () => panEyeballOnScreen(0, -1));
+    document.getElementById('btn-zoom-in').addEventListener('click', () => zoomEyeball(0.84));
+    document.getElementById('btn-zoom-out').addEventListener('click', () => zoomEyeball(1.18));
+
+    document.getElementById('btn-focus-pan').addEventListener('click', () => {
+      setFullEyeView(false, false);
+      moveCameraTo([-9, 2.2, 64], [-7, 0, 0]);
+      showSingleSentence(
+        '調焦全景視角',
+        '已移動至調焦全景位置，完整呈現左側入射光、鏡片、角膜、水晶體變厚與視網膜焦點移動。'
+      );
     });
 
-    document.getElementById('btn-view-side').addEventListener('click', () => moveCameraTo([-2, 6, 54], [-1, 0, 0]));
-    document.getElementById('btn-view-top').addEventListener('click', () => moveCameraTo([-1, 52, 8], [0, 0, 0]));
-    document.getElementById('btn-view-front').addEventListener('click', () => moveCameraTo([-42, 4, 12], [-9, 0, 0]));
-    document.getElementById('btn-view-nerve').addEventListener('click', () => moveCameraTo([28, 12, 30], [10, 0, -2]));
+    document.getElementById('btn-recenter').addEventListener('click', () => {
+      if (state.fullEyeView) moveCameraTo([-39, 0.5, 0.8], [-2, 0, 0]);
+      else moveCameraTo([-2, 1.5, 52], [0, 0, 0]);
+    });
+
+    // 鍵盤方向鍵微調移動眼球位置（避免干擾滑桿焦點）
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); panEyeballOnScreen(-1, 0); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); panEyeballOnScreen(1, 0); }
+      if (e.key === 'ArrowUp')    { e.preventDefault(); panEyeballOnScreen(0, 1); }
+      if (e.key === 'ArrowDown')  { e.preventDefault(); panEyeballOnScreen(0, -1); }
+    });
+
+    // 外觀模式切換：180° 醫學剖面解剖（參考圖 2） vs. 完整 360° 擬真眼球（參考圖 1）
+    function setFullEyeView(isFull, announce = false) {
+      state.fullEyeView = isFull;
+      const txt = isFull ? '外觀：完整眼球' : '外觀：剖面解剖';
+      btnToggleCutaway.textContent = txt;
+      btnToggleCutaway.classList.toggle('active', !isFull);
+      mBtnCutaway.textContent = txt;
+      mBtnCutaway.classList.toggle('active', !isFull);
+      updateAll(null);
+      if (announce) {
+        showSingleSentence(
+          '外觀模式',
+          isFull
+            ? '已切換為完整 360° 擬真眼球外觀，可拉動「環境亮度」觀察藍金虹膜纖維與瞳孔真實縮放。'
+            : '已切換為 180° 醫學縱向剖面，呈現三層眼球壁厚、視網膜分支血管網與光線折射焦點。'
+        );
+      }
+    }
+
+    const viewActions = {
+      side:  () => { setFullEyeView(false, false); moveCameraTo([-2, 1.5, 52], [0, 0, 0]); },
+      top:   () => { setFullEyeView(false, false); moveCameraTo([-1, 52, 8], [0, 0, 0]); },
+      front: () => { setFullEyeView(true, false);  moveCameraTo([-39, 0.5, 0.8], [-2, 0, 0]); },
+      nerve: () => { setFullEyeView(false, false); moveCameraTo([28, 10, 32], [10, 0, -2]); }
+    };
+
+    btnToggleCutaway.addEventListener('click', () => {
+      const nextFull = !state.fullEyeView;
+      setFullEyeView(nextFull, true);
+      if (nextFull) moveCameraTo([-39, 0.5, 0.8], [-2, 0, 0]);
+      else moveCameraTo([-2, 1.5, 52], [0, 0, 0]);
+    });
+    mBtnCutaway.addEventListener('click', () => {
+      const nextFull = !state.fullEyeView;
+      setFullEyeView(nextFull, true);
+      setCompactMenuOpen(false);
+      if (nextFull) moveCameraTo([-39, 0.5, 0.8], [-2, 0, 0]);
+      else moveCameraTo([-2, 1.5, 52], [0, 0, 0]);
+    });
+
+    // 綁定所有桌面與行動端事件
+    btnToggleVision.addEventListener('click', () => setVisionWindowVisible(!state.showVisionWindow));
+    document.getElementById('btn-close-vision').addEventListener('click', () => setVisionWindowVisible(false));
+    mBtnVision.addEventListener('click', () => setVisionWindowVisible(!state.showVisionWindow));
+    dockBtnVision.addEventListener('click', () => {
+      setCompactMenuOpen(false);
+      setVisionWindowVisible(!state.showVisionWindow);
+    });
+
+    btnTogglePanel.addEventListener('click', () => setControlPanelVisible(!state.showControlPanel));
+    document.getElementById('btn-close-panel').addEventListener('click', () => setControlPanelVisible(false));
+    btnOpenPanel.addEventListener('click', () => setControlPanelVisible(true));
+    dockBtnPanel.addEventListener('click', () => {
+      setCompactMenuOpen(false);
+      setControlPanelVisible(!state.showControlPanel);
+    });
+
+    btnToggleObjImg.addEventListener('click', toggleObjectImage);
+    mBtnObjImg.addEventListener('click', () => { toggleObjectImage(); setCompactMenuOpen(false); });
+
+    btnToggleCiliary.addEventListener('click', toggleCiliaryLayer);
+    mBtnCiliary.addEventListener('click', toggleCiliaryLayer);
+
+    btnLabels.addEventListener('click', toggleLabels);
+    mBtnLabels.addEventListener('click', toggleLabels);
+
+    document.getElementById('btn-view-side').addEventListener('click', viewActions.side);
+    document.getElementById('btn-view-top').addEventListener('click', viewActions.top);
+    document.getElementById('btn-view-front').addEventListener('click', viewActions.front);
+    document.getElementById('btn-view-nerve').addEventListener('click', viewActions.nerve);
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewActions[btn.dataset.view]?.();
+        setCompactMenuOpen(false);
+      });
+    });
+
+    // 點選階層選單中的快速範例後自動關閉選單，直接觀看 3D 眼球變化
+    document.querySelectorAll('.compact-menu-sheet [data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => setCompactMenuOpen(false));
+    });
+
+    document.getElementById('btn-compact-menu').addEventListener('click', () => {
+      setCompactMenuOpen(!compactMenuSheet.classList.contains('open'));
+    });
+    document.getElementById('btn-close-compact-menu').addEventListener('click', () => setCompactMenuOpen(false));
+    compactMenuBackdrop.addEventListener('click', () => setCompactMenuOpen(false));
+    dockBtnMenu.addEventListener('click', () => {
+      setCompactMenuOpen(!compactMenuSheet.classList.contains('open'));
+    });
+
+    // 依螢幕尺寸自動套用最佳無遮擋初始版面（手機／平板預設收合參數面板，電腦預設展開）
+    let lastDeviceTier = null;
+    function applyResponsiveLayout(isInitial = false) {
+      const compact = isCompactViewport();
+      const isPhoneLandscape = window.innerWidth >= 560 && window.innerHeight <= 520;
+      const tier = (window.innerWidth < 768 && !isPhoneLandscape) ? 'mobile' : compact ? 'tablet' : 'desktop';
+      if (isInitial || tier !== lastDeviceTier) {
+        lastDeviceTier = tier;
+        const closePanelBtn = document.getElementById('btn-close-panel');
+        if (closePanelBtn) {
+          closePanelBtn.textContent = tier === 'mobile' ? '收合底部 ▾' : '收合右側 »';
+        }
+        setCompactMenuOpen(false);
+        if (compact) {
+          // 手機與平板：參數面板預設收合、驗光模擬預設開啟精簡版，確保中央眼球完全淨空
+          setControlPanelVisible(false, true);
+          setVisionWindowVisible(true, true);
+        } else {
+          // 電腦大螢幕：參數面板與驗光模擬同步開啟
+          setControlPanelVisible(true, true);
+          setVisionWindowVisible(true, true);
+        }
+      }
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      scheduleSafeReframe(true);
+    }
 
     // 右側頁籤切換
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -2792,13 +4564,12 @@
     }
 
     window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      applyResponsiveLayout(false);
     });
 
-    // 初始化場景
+    // 初始化場景與自適應鏡頭對齊
     updateAll(null);
+    applyResponsiveLayout(true);
     animate();
   </script>
 
