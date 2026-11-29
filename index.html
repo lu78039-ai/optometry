@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>視網膜調光與眼球光學 3D 互動模型</title>
   <!-- PWA 手機桌面安裝與全螢幕顯示設定（iOS Safari ＋ Android Chrome） -->
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="manifest" href="./manifest.json?v=3" />
   <meta name="theme-color" content="#eae5dc" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="眼球光學3D" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3" />
   <style>
     :root {
       --bg-deep: #e6e1d8;
@@ -1752,18 +1752,20 @@
     <button class="cause-close-btn" id="btn-close-cause" title="隱藏原因標示">×</button>
   </div>
 
-  <!-- PWA 安裝到手機桌面引導視窗 -->
+  <!-- PWA 安裝到手機桌面引導視窗（含即時環境自我診斷） -->
   <div class="pwa-modal-backdrop" id="pwa-install-modal">
     <div class="pwa-modal">
       <h3>安裝「眼球光學 3D」至手機桌面（全螢幕 App）</h3>
-      <p>本程式已內建 PWA 全螢幕設定與桌面圖示，上傳至 GitHub Pages 或 Netlify 網址後，依裝置步驟即可建立桌面捷徑：</p>
+      <div id="pwa-diag-box" style="background:#f8fafc;border:1px solid rgba(15,23,42,0.12);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:11.5px;line-height:1.65;color:#1e293b;">
+        正在檢測全螢幕安裝條件...
+      </div>
       <ol>
-        <li><strong>iPhone ／ iPad（Safari）</strong>：開啟網址後點擊下方「分享」圖示 → 選擇「加入主畫面」→ 點選「新增」，即可全螢幕啟動。</li>
-        <li><strong>Android（Chrome ／ Edge）</strong>：開啟網址後點擊下方「立即安裝」或瀏覽器右上角選單「安裝應用程式 ／ 加到主畫面」。</li>
+        <li><strong>Android（請用正式 Chrome 開啟，勿用 LINE 內建瀏覽器）</strong>：右上角選單點「<strong>安裝應用程式</strong>」（若點「加到主畫面」後出現兩個選項，請選「<strong>安裝</strong>」，勿選「建立捷徑」）。</li>
+        <li><strong>iPhone ／ iPad（請用 Safari 開啟）</strong>：點下方「分享」→「加入主畫面」→「新增」，即可全螢幕啟動。</li>
       </ol>
-      <p style="font-size:11px;color:#64748b;">提醒：部署時請將資料夾內的 index.html、manifest.webmanifest、sw.js、icon-192.png、icon-512.png 一併上傳。</p>
+      <p style="font-size:11px;color:#64748b;">必須將 index.html、manifest.json、sw.js、icon-192.png、icon-512.png 五個檔案放在同一資料夾一併上傳至 GitHub Pages 或 Netlify。</p>
       <div class="pwa-modal-actions">
-        <button class="btn primary" id="btn-trigger-native-install" style="display:none;">立即安裝 App</button>
+        <button class="btn primary" id="btn-trigger-native-install" style="display:none;">立即安裝全螢幕 App</button>
         <button class="btn" id="btn-close-pwa-modal">我知道了</button>
       </div>
     </div>
@@ -4972,6 +4974,32 @@
       btnTriggerNativeInstall.style.display = 'inline-block';
     });
 
+    async function runPwaDiagnostics() {
+      const box = document.getElementById('pwa-diag-box');
+      if (!box) return;
+      const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      let manifestOk = false;
+      let iconOk = false;
+      let swOk = false;
+      if (isHttps) {
+        try { const r = await fetch('./manifest.json', { cache: 'no-store' }); manifestOk = r.ok; } catch {}
+        try { const r = await fetch('./icon-192.png', { cache: 'no-store' }); iconOk = r.ok; } catch {}
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            swOk = Boolean(reg && (reg.active || reg.installing || reg.waiting));
+          }
+        } catch {}
+      }
+      const mark = (ok, yes, no) => `<span style="color:${ok ? '#059669' : '#dc2626'};font-weight:700;">[${ok ? '通過' : '缺漏'}]</span> ${ok ? yes : no}`;
+      box.innerHTML = [
+        mark(isHttps, 'HTTPS 正式網址環境正常', '目前非 HTTPS（如本機檔案），無法安裝全螢幕 App'),
+        mark(manifestOk, 'manifest.json 已正確載入', '找不到 manifest.json（請確認已與 index.html 同層上傳）'),
+        mark(iconOk, 'icon-192.png 桌面圖示已就緒', '找不到 icon-192.png（請確認圖示檔已一併上傳）'),
+        mark(swOk, 'sw.js 背景服務已啟動', 'sw.js 尚未啟動（請確認已上傳 sw.js 並重新整理頁面）')
+      ].join('<br>');
+    }
+
     async function handleInstallClick() {
       setCompactMenuOpen(false);
       if (deferredInstallPrompt) {
@@ -4981,6 +5009,7 @@
         btnTriggerNativeInstall.style.display = 'none';
       } else {
         pwaModal.classList.add('open');
+        runPwaDiagnostics();
       }
     }
 
