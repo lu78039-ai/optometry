@@ -1599,6 +1599,17 @@
           <div class="slider-scale"><span>正常 12–21</span><span>警戒 26</span><span>危險 42 mmHg</span></div>
         </div>
 
+        <div class="group-title">外觀透視：眼球通透度調整</div>
+
+        <div class="slider-card" id="card-transparency">
+          <div class="slider-top">
+            <span class="slider-label">7. 眼球通透度（透明調整）</span>
+            <span class="slider-val" id="val-transparency">25%（微透光澤）</span>
+          </div>
+          <input type="range" id="sl-transparency" min="0" max="100" step="1" value="25" />
+          <div class="slider-scale"><span>0% 實體標本</span><span>50% 半透視</span><span>100% 晶透玻璃</span></div>
+        </div>
+
         <!-- 矯正鏡片開關 -->
         <div class="lens-toggle-card">
           <div class="toggle-row">
@@ -1740,6 +1751,7 @@
       showCiliaryLayer: true, // 睫狀肌肉與懸韌帶圖層（預設開啟，可開關）
       showControlPanel: true, // 右側互動參數面板（預設開啟，可收合至右側）
       fullEyeView: false,     // false = 180° 縱向醫學剖面；true = 完整 360° 擬真眼球外觀
+      eyeTransparency: 25,    // 0 ~ 100 (%) 眼球通透感與透明度調整
       chartMode: 'balloon'    // 'balloon' | 'snellen' | 'astig'
     };
 
@@ -2349,12 +2361,13 @@
     retinaMesh.position.x = -LIMBUS_X;
     cutawayShellGroup.add(retinaMesh);
 
-    // z = 0 縱向切面三層解剖壁厚邊框（象牙鞏膜 ＋ 深褐脈絡膜 ＋ 暖橘視網膜，還原參考圖 2 切面質感）
+    // z = 0 縱向切面三層解剖壁厚邊框（象牙鞏膜 ＋ 深褐脈絡膜 ＋ 暖橘視網膜，支援動態透明度同步）
+    const cutWallMats = [];
     function addCutWallRing(rIn, rOut, color, zOff) {
-      // 在 XY 平面畫環，避開前段角膜開口（對應 theta < 0.56，即角度接近 π）
       const openHalf = 0.56;
       const geo = new THREE.RingGeometry(rIn, rOut, 64, 1, -Math.PI + openHalf, Math.PI * 2 - openHalf * 2);
-      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.42, side: THREE.DoubleSide });
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.36, side: THREE.DoubleSide });
+      cutWallMats.push(mat);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(-LIMBUS_X, 0, zOff);
       cutawayShellGroup.add(mesh);
@@ -3119,9 +3132,10 @@
         retImgHaloMat.opacity = defocusBlur > 0.025 ? THREE.MathUtils.clamp(defocusBlur * 2.2, 0.12, 0.55) : 0.0;
       }
 
-      // 更新模糊光斑與視網膜星芒發光亮點
-      blurSpotMesh.visible = !state.fullEyeView;
-      focusGlowSprite.visible = !state.fullEyeView;
+      // 更新模糊光斑與視網膜星芒發光亮點（高通透度之完整眼球亦可透視內部光點）
+      const showRayMarks = !state.fullEyeView || state.eyeTransparency >= 15;
+      blurSpotMesh.visible = showRayMarks;
+      focusGlowSprite.visible = showRayMarks;
       blurSpotMesh.position.set(m.xRetina - 0.10, 0, 0);
       const spotZ = Math.max(0.28, m.blurH * 1.15);
       const spotY = Math.max(0.28, m.blurV * 1.15);
@@ -3137,9 +3151,9 @@
 
       // 更新焦點與散光雙焦線標記
       const hasAstigSplit = m.sturmInterval > 0.35;
-      focalHMarker.visible = !state.fullEyeView && hasAstigSplit;
-      focalVMarker.visible = !state.fullEyeView && hasAstigSplit;
-      singleFocusSphere.visible = !state.fullEyeView && !hasAstigSplit;
+      focalHMarker.visible = showRayMarks && hasAstigSplit;
+      focalVMarker.visible = showRayMarks && hasAstigSplit;
+      singleFocusSphere.visible = showRayMarks && !hasAstigSplit;
 
       if (hasAstigSplit) {
         focalHMarker.position.set(THREE.MathUtils.clamp(m.xFocusH, -2, 21), 0, 0);
@@ -3823,6 +3837,14 @@
           }
           return `眼壓維持正常 ${state.iop} mmHg，前房房水順暢排出，視神經盤結構健康且周邊視野完整。`;
 
+        case 'transparency':
+          if (state.eyeTransparency <= 5) {
+            return '眼球通透度設為實體標本模式，鞏膜、脈絡膜與視神經以高飽和不透明實體質感呈現。';
+          } else if (state.eyeTransparency >= 70) {
+            return `眼球通透度提升至 ${state.eyeTransparency}% 晶透玻璃質感，可從任意角度直接透視眼內光路、水晶體與視神經盤凹陷。`;
+          }
+          return `眼球通透度調整為 ${state.eyeTransparency}%，眼壁呈現半透明清透光澤，兼顧解剖立體感與內部透視度。`;
+
         case 'glasses':
           if (state.glasses) {
             if (state.iop > 21) {
@@ -3849,20 +3871,70 @@
       const m = computeOpticalMetrics();
       currentMetrics = m;
 
-      // 1. 眼球眼軸伸縮與剖面／完整外觀切換
+      // 1. 眼球眼軸伸縮、剖面／完整外觀與晶透透明度調整
       const backScaleX = (m.xRetina - LIMBUS_X) / (OPTICS.xRetinaBase - LIMBUS_X);
       posteriorGroup.scale.set(backScaleX, 1, 1);
+
+      const transT = state.eyeTransparency / 100; // 0 = 實體標本，1 = 晶透玻璃
+      const isTranslucent = transT > 0.01;
+      const seeThroughFull = state.fullEyeView && state.eyeTransparency >= 15;
+      const showInternals = !state.fullEyeView || seeThroughFull;
+
+      // 鞏膜、脈絡膜、視網膜、切壁與視神經同步套用通透玻璃質感
+      scleraCutMat.transparent = isTranslucent;
+      scleraCutMat.opacity = THREE.MathUtils.lerp(1.0, 0.20, transT);
+      scleraCutMat.depthWrite = transT < 0.08;
+      scleraCutMat.roughness = THREE.MathUtils.lerp(0.24, 0.05, transT);
+      scleraCutMat.clearcoat = THREE.MathUtils.lerp(0.78, 1.0, transT);
+      scleraCutMat.envMapIntensity = THREE.MathUtils.lerp(0.9, 1.55, transT);
+      scleraCutMat.needsUpdate = true;
+
+      choroidMat.transparent = isTranslucent;
+      choroidMat.opacity = THREE.MathUtils.lerp(1.0, 0.12, transT);
+      choroidMat.depthWrite = transT < 0.08;
+      choroidMat.needsUpdate = true;
+
+      retinaMat.transparent = isTranslucent;
+      retinaMat.opacity = THREE.MathUtils.lerp(1.0, 0.34, transT);
+      retinaMat.depthWrite = transT < 0.08;
+      retinaMat.roughness = THREE.MathUtils.lerp(0.22, 0.06, transT);
+      retinaMat.envMapIntensity = THREE.MathUtils.lerp(0.95, 1.45, transT);
+      retinaMat.needsUpdate = true;
+
+      for (const cwMat of cutWallMats) {
+        cwMat.transparent = isTranslucent;
+        cwMat.opacity = THREE.MathUtils.lerp(1.0, 0.36, transT);
+        cwMat.depthWrite = transT < 0.08;
+        cwMat.needsUpdate = true;
+      }
+
+      nerveMat.transparent = isTranslucent;
+      nerveMat.opacity = THREE.MathUtils.lerp(1.0, 0.36, transT);
+      nerveMat.depthWrite = transT < 0.08;
+      nerveMat.roughness = THREE.MathUtils.lerp(0.34, 0.08, transT);
+      nerveMat.needsUpdate = true;
+
+      ciliaryMat.transparent = isTranslucent;
+      ciliaryMat.opacity = THREE.MathUtils.lerp(1.0, 0.48, transT);
+      ciliaryMat.depthWrite = transT < 0.25;
+      ciliaryMat.needsUpdate = true;
+
+      lensMat.opacity = THREE.MathUtils.lerp(0.76, 0.42, transT);
+      lensMat.roughness = THREE.MathUtils.lerp(0.14, 0.03, transT);
+      lensMat.transmission = THREE.MathUtils.lerp(0.55, 0.88, transT);
+
       cutawayShellGroup.visible = !state.fullEyeView;
       fullOuterGroup.visible = state.fullEyeView;
-      lensMesh.visible = !state.fullEyeView;
-      angleRing.visible = !state.fullEyeView;
-      aqPoints.visible = !state.fullEyeView;
-      raysGroup.visible = !state.fullEyeView;
+      lensMesh.visible = showInternals;
+      angleRing.visible = showInternals;
+      aqPoints.visible = showInternals;
+      raysGroup.visible = showInternals;
       axisLine.visible = !state.fullEyeView;
       catchlightMesh.visible = state.fullEyeView;
 
-      // 2. 瞳孔大小與虹膜重建（依外觀模式繪製 180° 剖面或 360° 完整藍金虹膜）
+      // 2. 瞳孔大小與虹膜重建（完整眼球高通透度時隱藏深黑背板，以便直接透視後方水晶體與光路）
       rebuildIris(m.pupilRad);
+      pupilDarkBack.visible = state.fullEyeView && state.eyeTransparency < 15;
 
       // 3. 視網膜明暗視覺微調（保留擬真紅橘眼底血管紋理，暗室略降亮度偏冷藍紫）
       const darkT = 1 - state.brightness / 100;
@@ -3892,7 +3964,7 @@
       );
 
       // 睫狀肌肉圖層顯示狀態、收縮內縮與充血亮色提示
-      ciliaryLayerGroup.visible = state.showCiliaryLayer && !state.fullEyeView;
+      ciliaryLayerGroup.visible = state.showCiliaryLayer && showInternals;
       const ciliaryScale = 1.0 - muscleEffort * 0.10;
       ciliaryMuscleGroup.scale.set(1.0 + muscleEffort * 0.08, ciliaryScale, ciliaryScale);
       ciliaryMuscleGroup.position.x = OPTICS.xLens - muscleEffort * 0.35;
@@ -3927,10 +3999,10 @@
         THREE.MathUtils.lerp(0.84, 0.34, g)
       );
       nerveMat.emissive.setRGB(g * 0.35, 0, 0);
-      pressureArrowsGroup.visible = !state.fullEyeView && g > 0.05;
+      pressureArrowsGroup.visible = showInternals && g > 0.05;
 
       // 7. 矯正鏡片
-      specGroup.visible = state.glasses && !state.fullEyeView;
+      specGroup.visible = state.glasses && showInternals;
       if (state.glasses) {
         rebuildSpectacleLens(state.sphere + m.rxAdd, state.astig);
       }
@@ -3953,6 +4025,7 @@
           astig: '散光變化',
           age: '老花變化',
           iop: '青光眼變化',
+          transparency: '通透度調整',
           glasses: '鏡片矯正'
         };
         showSingleSentence(tagMap[triggerSource] || '即時變化', generateExplanation(triggerSource, m));
@@ -3980,6 +4053,9 @@
 
       const iopTag = state.iop <= 21 ? '正常' : state.iop <= 28 ? '偏高警戒' : '高眼壓危險';
       document.getElementById('val-iop').textContent = `${state.iop} mmHg（${iopTag}）`;
+
+      const transTag = state.eyeTransparency <= 5 ? '實體標本' : state.eyeTransparency < 40 ? '微透光澤' : state.eyeTransparency < 75 ? '半透視' : '晶透玻璃';
+      document.getElementById('val-transparency').textContent = `${state.eyeTransparency}%（${transTag}）`;
 
       // 處方顯示
       const rxEl = document.getElementById('rx-readout');
@@ -4035,8 +4111,9 @@
       { id: 'sl-distance',   card: 'card-distance',   key: 'objDemand',  parse: Number, source: 'distance' },
       { id: 'sl-sphere',     card: 'card-sphere',     key: 'sphere',     parse: Number, source: 'sphere' },
       { id: 'sl-astig',      card: 'card-astig',      key: 'astig',      parse: Number, source: 'astig' },
-      { id: 'sl-age',        card: 'card-age',        key: 'age',        parse: Number, source: 'age' },
-      { id: 'sl-iop',        card: 'card-iop',        key: 'iop',        parse: Number, source: 'iop' }
+      { id: 'sl-age',          card: 'card-age',          key: 'age',             parse: Number, source: 'age' },
+      { id: 'sl-iop',          card: 'card-iop',          key: 'iop',             parse: Number, source: 'iop' },
+      { id: 'sl-transparency', card: 'card-transparency', key: 'eyeTransparency', parse: Number, source: 'transparency' }
     ];
 
     function highlightSliderCard(cardId) {
@@ -4065,6 +4142,7 @@
       document.getElementById('sl-astig').value = state.astig;
       document.getElementById('sl-age').value = state.age;
       document.getElementById('sl-iop').value = state.iop;
+      document.getElementById('sl-transparency').value = state.eyeTransparency;
       document.getElementById('chk-glasses').checked = state.glasses;
     }
 
